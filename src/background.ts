@@ -74,7 +74,7 @@ chrome.runtime.onMessage.addListener(
     _sender: chrome.runtime.MessageSender,
     sendResponse: (response: ListPreviewThemesResponse) => void,
   ): boolean => {
-    if (!isListPreviewThemesMessage(message)) {return false;}
+    if (!isListPreviewThemesMessage(message)) { return false; }
 
     listPreviewThemes(message.handle)
       .then((themes) => { sendResponse({ ok: true, themes }); })

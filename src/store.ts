@@ -45,12 +45,12 @@ export async function purgeLegacyStorage(
   await Promise.all(
     areas.map(async (name) => {
       const area = chrome.storage[name] as chrome.storage.StorageArea | undefined;
-      if (!area) {return;}
+      if (!area) { return; }
 
       try {
         const all: Record<string, unknown> = await area.get(null);
         const legacy = Object.keys(all).filter((key) => !isCurrentKey(key));
-        if (legacy.length) {await area.remove(legacy);}
+        if (legacy.length) { await area.remove(legacy); }
       } catch (error) {
         // Most likely an area that this context isn't allowed to access.
         // Another context (normally the service worker) will purge it.
@@ -71,7 +71,7 @@ let ready: Promise<void> | undefined;
 export function ensureStorageReady(): Promise<void> {
   ready ??= (async () => {
     const marker: Record<string, unknown> = await chrome.storage.local.get(SCHEMA_KEY);
-    if (marker[SCHEMA_KEY] === SCHEMA_VERSION) {return;}
+    if (marker[SCHEMA_KEY] === SCHEMA_VERSION) { return; }
 
     await purgeLegacyStorage();
     // Written last, so an interrupted purge runs again next time.
@@ -151,7 +151,7 @@ export function createStore<T extends object>(
     const state = { ...defaults };
     for (const key of keys) {
       const value = raw[toStorageKey(key)];
-      if (value !== undefined) {state[key] = value as T[typeof key];}
+      if (value !== undefined) { state[key] = value as T[typeof key]; }
     }
     return state;
   };
@@ -171,13 +171,13 @@ export function createStore<T extends object>(
       changes: Record<string, chrome.storage.StorageChange>,
       areaName: string,
     ) => {
-      if (areaName !== area) {return;}
+      if (areaName !== area) { return; }
 
       const changed: Partial<T> = {};
       let any = false;
       for (const [storageKey, change] of Object.entries(changes)) {
         const key = fromStorageKey.get(storageKey);
-        if (!key) {continue;}
+        if (!key) { continue; }
 
         // A removed key falls back to its default.
         changed[key] =
@@ -186,7 +186,7 @@ export function createStore<T extends object>(
             : (change.newValue as T[typeof key]);
         any = true;
       }
-      if (any) {listener(changed);}
+      if (any) { listener(changed); }
     };
     chrome.storage.onChanged.addListener(handler);
     return () => {
@@ -227,7 +227,7 @@ export function createStore<T extends object>(
         changes: Record<string, chrome.storage.StorageChange>,
         areaName: string,
       ) => {
-        if (areaName !== area || !(storageKey in changes)) {return;}
+        if (areaName !== area || !(storageKey in changes)) { return; }
 
         const { newValue, oldValue } = changes[storageKey];
         listener(

@@ -113,7 +113,7 @@ class ToastStack extends HTMLElement {
   /** Announces only the toast's text (not its button names), at higher priority for errors. */
   private announce(type: ToastType, text: string) {
     const doc = document as Document & {
-      ariaNotify?: (message: string, options?: { priority?: 'normal' | 'high' }) => void;
+      ariaNotify?: (message: string, options?: { priority?: 'normal' | 'high'; }) => void;
     };
     if (typeof doc.ariaNotify === 'function') {
       doc.ariaNotify(text, { priority: type === 'error' ? 'high' : 'normal' });
