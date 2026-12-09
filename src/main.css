@@ -1,0 +1,290 @@
+/* Preview themes table — light (F · Charcoal header) / dark (H · Graphite) */
+
+:root {
+  --bg: #fffcf2;
+  --ink: #252422;
+  --muted: #69645c;
+  --tbl: #fff;
+  --border: #e2dccf;
+  --head: #403d39;
+  --headink: #fffcf2;
+  --headmuted: #ccc5b9;
+  --acc: #eb5e28;
+  --accink: #252422;
+  --zebra: #faf7ee;
+  --hover: #f3eee3;
+  --cta-hover: #d9521f;
+  --cbg: #eb5e28;
+  --cink: #252422;
+  --inbg: #fff;
+  --inb: #d6cfc2;
+  --inb-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.75L5 6.75 8 3.75' fill='none' stroke='%2369645c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --focus: #eb5e28;
+  --ring: rgb(235 94 40 / 22%);
+  --mark: #eb5e28;
+  --markink: #252422;
+  --pgbg: #fff;
+  --pgb: #d6cfc2;
+  --pgink: #403d39;
+  --pghov: #f3eee3;
+  --sk: #ece7dc;
+  --sk2: #f7f3ea;
+  --sk-hi: rgb(255 255 255 / 85%);
+  --sk-alt: #fff;
+  --sk-alt-hi: rgb(235 226 208 / 90%);
+  --al-bg: #fdebe3;
+  --al-bd: #f3b79f;
+  --al-ink: #252422;
+  --al-ico: #b4441a;
+  --ok: #2e7d4f;
+  --ok-bd: #b9d8c4;
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #252422;
+  --ink: #fffcf2;
+  --muted: #b3ada2;
+  --tbl: #2d2b28;
+  --border: #403d39;
+  --head: #403d39;
+  --headink: #ccc5b9;
+  --headmuted: #b3ada2;
+  --acc: #eb5e28;
+  --accink: #252422;
+  --zebra: #32302d;
+  --hover: #3b3834;
+  --cta-hover: #d9521f;
+  --cbg: #eb5e28;
+  --cink: #252422;
+  --inbg: #2d2b28;
+  --inb: #4a4641;
+  --inb-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.75L5 6.75 8 3.75' fill='none' stroke='%234a4641' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --focus: #eb5e28;
+  --ring: rgb(235 94 40 / 30%);
+  --mark: #eb5e28;
+  --markink: #252422;
+  --pgbg: #2d2b28;
+  --pgb: #4a4641;
+  --pgink: #ccc5b9;
+  --pghov: #403d39;
+  --sk: #3a3733;
+  --sk2: #4a4641;
+  --sk-hi: rgb(255 248 235 / 14%);
+  --sk-alt: #46423d;
+  --sk-alt-hi: rgb(255 248 235 / 16%);
+  --al-bg: #3a2419;
+  --al-bd: #6b3520;
+  --al-ink: #fffcf2;
+  --al-ico: #eb5e28;
+  --ok: #2e7d4f;
+  --ok-bd: #2f5a40;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font: 12px/1.4 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body[data-page="help-page"] {
+  height: 480px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+[hidden] { display: none !important; }
+
+#app {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 12px;
+  min-height: 100px;
+  min-width: 640px;
+  transition: background-color 0.15s, color 0.15s;
+  margin: 0 auto;
+}
+
+a {
+  cursor: pointer;
+  color: var(--focus);
+  text-decoration: underline;
+}
+
+/* Header bar */
+.control-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.control-bar store-select-input {
+  flex-grow: 1;
+}
+
+input:hover { border-color: var(--focus); }
+input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px var(--ring); }
+
+.table-container {
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--tbl);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+/* "Oct 27, 14:05" + 5px cell padding each side */
+table .c-date { width: 92px; }
+
+/* 4 × 22px buttons + 3 × 4px gaps + 5px/10px cell padding */
+table .c-act { width: 116px; }
+
+table th,
+table td {
+  height: 32px;
+  padding: 0 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+
+table thead th {
+  height: 30px;
+  background: var(--head);
+  color: var(--headink);
+  font-size: 11px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+}
+
+table th:first-child,
+table td:first-child { padding-left: 10px; }
+
+table th:last-child,
+table td:last-child { padding-right: 10px; }
+
+table thead th.act {
+  text-align: center;
+}
+table .num { text-align: right; font-variant-numeric: tabular-nums; }
+table .date { text-align: center; }
+table .date .time { font-size: 0.8em; }
+table .muted { color: var(--muted); }
+table tbody tr:nth-child(even) { background: var(--zebra); }
+table tbody tr:hover { background: var(--hover); }
+table mark { background: var(--mark); color: var(--markink); border-radius: 2px; padding: 0 1px; }
+table td.act { overflow: visible; }
+
+.tt-act {
+  all: unset;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  color: var(--muted);
+  cursor: pointer;
+}
+.tt-act:hover { background: var(--pghov); color: var(--ink); }
+
+/* Skeleton */
+.sk {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+  background: var(--sk);
+}
+
+/* Sheen: a soft band slid across each bar with a GPU-composited transform. */
+.sk::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, var(--sk-hi) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: tt-shimmer 2.2s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+.num .sk { margin-left: auto; }
+.date .sk { margin-inline: auto; }
+
+/* Stagger columns so the sheen reads as one wave traveling left → right. */
+table td:nth-child(2) .sk::after { animation-delay: 0.1s; }
+table td:nth-child(3) .sk::after { animation-delay: 0.2s; }
+table td:nth-child(4) .sk::after { animation-delay: 0.3s; }
+
+table tbody tr:nth-child(even) .sk::after {
+  background: linear-gradient(100deg, transparent 20%, var(--sk-alt-hi) 50%, transparent 80%);
+}
+
+.sk-acts .sk:nth-child(2)::after { animation-delay: 0.35s; }
+.sk-acts .sk:nth-child(3)::after { animation-delay: 0.4s; }
+.sk-acts .sk:nth-child(4)::after { animation-delay: 0.45s; }
+
+/* Shaded (zebra) rows: lighter bars that stand out from the tinted row. */
+table tbody tr:nth-child(even) .sk { background: var(--sk-alt); }
+
+/* Mirrors <preview-theme-actions>: 4 × 22px buttons, 4px gap, right-aligned */
+.sk-acts { display: flex; justify-content: flex-end; gap: 4px; }
+.sk-acts .sk.sq { flex: none; width: 22px; height: 22px; margin: 0; }
+
+.tt-empty { margin: 0; padding: 28px 12px; text-align: center; color: var(--muted); }
+.tt-empty strong { color: var(--ink); font-weight: 600; }
+
+/* Focus */
+.tt-cb-btn:focus-visible,
+.tt-clear:focus-visible,
+.tt-icon:focus-visible,
+.tt-act:focus-visible,
+.tt-pg:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+@keyframes tt-spin { to { transform: rotate(360deg); } }
+
+/* Sweep left→right over the first 65% of the cycle, then rest briefly off-screen. */
+@keyframes tt-shimmer {
+  0% { transform: translateX(-100%); }
+
+  65%,
+  100% { transform: translateX(100%); }
+}
+
+/* Reduced-motion fallback: no sliding, just a slow, gentle fade. */
+@keyframes tt-pulse {
+  from { opacity: 1; }
+  to { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk { animation: tt-pulse 1.4s ease-in-out infinite alternate; }
+  .sk::after { display: none; }
+  .tt-icon[aria-busy="true"] svg { animation-duration: 2.4s; }
+}

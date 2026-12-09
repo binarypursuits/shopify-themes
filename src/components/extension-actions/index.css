@@ -1,0 +1,55 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+:host button {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--inb);
+  background: var(--inbg);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+:host button:hover {
+  border-color: var(--focus);
+  color: var(--focus);
+}
+
+:host button:disabled {
+  cursor: not-allowed;
+}
+
+:host button:disabled:hover {
+  color: var(--ink);
+  border-color: var(--inb);
+}
+
+/* aria-pressed="true" means dark theme is on */
+:host #theme-toggle[aria-pressed="true"] .i-moon {
+  display: none;
+}
+
+:host #theme-toggle[aria-pressed="true"] .i-sun {
+  display: block;
+}
+
+:host #theme-toggle[aria-pressed="false"] .i-sun {
+  display: none;
+}
+
+:host #theme-toggle[aria-pressed="false"] .i-moon {
+  display: block;
+}
+
+:host #theme-refresh[aria-busy="true"] svg {
+  animation: tt-spin 0.8s linear infinite;
+}

@@ -1,0 +1,163 @@
+:host {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 225px;
+}
+
+:host fieldset {
+  padding: 0;
+  margin: 0;
+  border: none;
+  width: 100%;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+:host fieldset .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+:host input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 28px;
+  padding: 0 30px;
+  border: 1px solid var(--inb);
+  border-radius: 6px;
+  background: var(--inbg);
+  font: inherit;
+  color: var(--ink);
+}
+
+:host input:hover { border-color: var(--focus); }
+:host input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px var(--ring); }
+
+:host input::placeholder {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+:host fieldset #show-store-handle-form,
+:host fieldset #select-toggle {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 1px solid white;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+:host fieldset #show-store-handle-form {
+  left: 3px;
+}
+
+:host fieldset #show-store-handle-form.highlight {
+  border-color: var(--focus);
+  animation: highlight-pulse 1.8s ease-in-out infinite;
+}
+
+/* Soft glow that breathes outward from the border */
+@keyframes highlight-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 color-mix(in srgb, var(--focus) 55%, transparent),
+      0 0 4px 0 color-mix(in srgb, var(--focus) 40%, transparent);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--focus) 0%, transparent),
+      0 0 10px 2px color-mix(in srgb, var(--focus) 60%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host fieldset #show-store-handle-form.highlight {
+    animation: none;
+    box-shadow: 0 0 6px 1px color-mix(in srgb, var(--focus) 50%, transparent);
+  }
+}
+
+:host fieldset #select-toggle {
+  right: 3px;
+}
+
+:host fieldset ul li .store-action {
+  border: none;
+  padding: 0;
+  margin: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+:host fieldset ul li .store-action.store-name {
+  display: unset;
+  text-align: left;
+  padding-left: 6px;
+  background: none;
+  flex-grow: 1;
+}
+
+:host fieldset ul li .store-action:hover,
+:host fieldset #show-store-handle-form:hover,
+:host fieldset #select-toggle:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+:host fieldset ul {
+  display: none;
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: 32px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--inbg);
+  border: 1px solid var(--inb);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+:host fieldset ul li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 5px;
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:host([data-select-open="true"]) ul#store-list {
+  display: block;
+}

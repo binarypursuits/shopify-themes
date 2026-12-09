@@ -1,0 +1,73 @@
+:host {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+:host > span {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+:host > nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+:host > nav > span {
+  font-size: 11px;
+  padding: 0 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+:host > nav > button {
+  all: unset;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  border: 1px solid var(--pgb);
+  background: var(--pgbg);
+  color: var(--pgink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+:host > nav > button:hover {
+  background: var(--pghov);
+}
+
+:host > nav > button:disabled {
+  opacity: 0.4;
+  cursor: default;
+  background: var(--pgbg);
+}
+
+:host select {
+  appearance: none;
+  height: 24px;
+  border: 1px solid var(--inb);
+  border-radius: 6px;
+  padding: 0 16px 0 6px;
+  background-color: var(--inbg);
+  font: inherit;
+  color: var(--ink);
+  background-image: var(--inb-chevron);
+  background-repeat: no-repeat;
+  background-position: right 3px center;
+  background-size: 10px;
+}
+
+:host select:hover {
+  border-color: var(--focus);
+}
+
+:host select:focus {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px var(--ring);
+}

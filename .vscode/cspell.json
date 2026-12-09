@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json",
+  "version": "0.2",
+  "language": "en",
+  "ignorePaths": [
+    "node_modules/**",
+    "**/dist/**",
+    "package-lock.json"
+  ],
+  "ignoreWords": [
+    "accink",
+    "activedescendant",
+    "Behaviour",
+    "cink",
+    "headink",
+    "headmuted",
+    "inbg",
+    "markink",
+    "myshopify",
+    "nums",
+    "pgbg",
+    "pghov",
+    "pgink",
+    "postcssrc",
+    "xcrun"
+  ],
+  "words": [
+    "amannn",
+    "webstore"
+  ]
+}

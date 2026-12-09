@@ -1,0 +1,27 @@
+:host {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+:host button {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid var(--inb);
+  background: var(--inbg);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+:host button:hover {
+  cursor: pointer;
+  color: var(--focus);
+  border-color: var(--focus);
+}
