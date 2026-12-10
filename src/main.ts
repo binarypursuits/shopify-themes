@@ -141,7 +141,8 @@ async function getStoreThemes(store: string) {
   await session.set({
     loading: false,
     error_message: '',
-    themes: res.themes
+    // Most recently updated theme first.
+    themes: [...res.themes].sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))
   });
 }
 
