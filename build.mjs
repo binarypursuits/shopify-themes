@@ -2,6 +2,7 @@ import * as esbuild from 'esbuild';
 import postcss from 'postcss';
 import postcssrc from 'postcss-load-config';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { watch } from 'node:fs';
 import path from 'node:path';
 
@@ -30,6 +31,7 @@ const outDir = (browser) => path.join('dist', browser);
 // Overrides are shallow-merged, so each one replaces a top-level key wholesale.
 // ---------------------------------------------------------------------------
 const MANIFEST_BASE = 'manifest.base.json';
+const { version } = JSON.parse(readFileSync('./package.json', 'utf8'));
 
 const manifestOverrides = {
   chrome: {
@@ -55,6 +57,7 @@ async function writeManifests() {
   await Promise.all(
     browsers.map(async (browser) => {
       const manifest = { ...base, ...manifestOverrides[browser] };
+      manifest.version = version;
       await writeFile(path.join(outDir(browser), 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
     }),
   );
