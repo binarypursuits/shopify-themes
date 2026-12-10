@@ -1,0 +1,384 @@
+:host {
+  display: none;
+  inset: 0;
+  box-sizing: border-box;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  width: 640px;
+}
+
+:host *,
+:host *::before,
+:host *::after {
+  box-sizing: border-box;
+}
+
+:host([data-show="true"]) {
+  display: flex;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- Header ---------- */
+:host header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 12px 0 16px;
+  background: var(--head);
+  color: var(--headink);
+}
+
+:host header .brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+:host header .brand .logo {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--acc);
+  color: var(--accink);
+  display: grid;
+  place-items: center;
+}
+
+:host header button {
+  all: unset;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  color: var(--headmuted);
+  cursor: pointer;
+}
+
+:host header button:hover {
+  background: rgb(255 252 242 / 10%);
+  color: var(--headink);
+}
+
+/* ---------- Body ---------- */
+.w-form { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; margin: 0; }
+
+:host main {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 24px 0;
+}
+
+:host main .banner h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+:host main ol li p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+:host main ol li p strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+:host main .banner p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 580px;
+  text-wrap: pretty;
+}
+
+:host main ol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:host main ol li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  background: var(--tbl);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+/* Left card spans both rows; the next two stack on the right */
+:host main ol li:first-child {
+  grid-row: 1 / span 2;
+}
+
+:host main ol li h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+:host main ol li h2 .step {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--focus);
+  color: var(--markink);
+  font-size: 11px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+}
+
+:host main ol li p a {
+  color: var(--focus);
+}
+
+/* ---------- Step 1 illustration ---------- */
+.shopify-mockup {
+  margin-top: auto;
+  height: 100px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--zebra);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.shopify-mockup .window {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--inb);
+  border-radius: 6px;
+  background: var(--inbg);
+}
+
+.shopify-mockup .window .url {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--inb);
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.shopify-mockup .window .body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+}
+
+.shopify-mockup .window .body .avatar {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--head);
+  color: var(--headink);
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.shopify-mockup .window .body .who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.shopify-mockup .window .body .who b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.shopify-mockup .window .body .who .who-span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.shopify-mockup .window .body .pill {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--acc);
+  color: var(--accink);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* ---------- Step 2 form ---------- */
+:host main ol li .form {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+:host main ol li .form .fieldset {
+  position: relative;
+}
+
+:host main ol li .form .fieldset input {
+  width: 100%;
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid var(--inb);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--inbg);
+}
+
+:host main ol li .form .fieldset span {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+:host main ol li .form .fieldset input.h {
+  padding-right: 100px;
+}
+
+:host main ol li .form .fieldset input::placeholder {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+:host main ol li .form .fieldset input:hover {
+  border-color: var(--acc);
+}
+
+:host main ol li .form .fieldset input:focus {
+  outline: none;
+  border-color: var(--acc);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+:host main ol li .form .fieldset input[aria-invalid="true"] {
+  border-color: var(--err);
+  box-shadow: 0 0 0 3px var(--err-ring);
+}
+
+/* ---------- Footer ---------- */
+:host footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 24px 20px;
+}
+
+:host footer .help-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+:host footer .help-hint .help-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1px solid var(--inb);
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
+
+:host footer button[type="button"] {
+  all: unset;
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid var(--inb);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+:host footer button[type="button"] :hover {
+  background: var(--hover);
+}
+
+/* ---------- Focus ---------- */
+:host header button:focus-visible,
+:host footer button[type="submit"]:focus-visible,
+:host footer button[type="button"] :focus-visible,
+:host([data-mode="help"]) .only-welcome {
+  display: none;
+}
+
+:host([data-mode="help"]) .only-help {
+  display: unset;
+}
+
+:host([data-mode="welcome"]) .only-welcome {
+  display: flex;
+}
+
+:host([data-mode="welcome"]) .only-help {
+  display: none;
+}

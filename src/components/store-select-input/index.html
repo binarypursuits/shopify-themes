@@ -1,0 +1,14 @@
+<fieldset>
+    <button type="button" id="show-store-handle-form" aria-label="Add store handle">
+        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M5 2v6M2 5h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+    <input id="store-input" type="text" role="combobox"
+    aria-autocomplete="list" aria-controls="store-list" aria-expanded="false"
+    placeholder="Add store handle…" autocomplete="off" spellcheck="false">
+    <button type="button" id="select-toggle" aria-label="Show stores" aria-haspopup="listbox" aria-expanded="false">
+        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M2 3.75L5 6.75 8 3.75" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <ul id="store-list" role="listbox" aria-label="Store handles"></ul>
+</fieldset>

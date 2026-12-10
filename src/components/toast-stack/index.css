@@ -1,0 +1,157 @@
+:host {
+  display: contents;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Undo the UA popover box (centered, bordered) and pin the stack to the bottom-right corner. */
+#stack {
+  position: fixed;
+  inset: auto 12px 12px auto;
+  width: min(360px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  overflow: visible auto;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#stack:popover-open {
+  display: flex;
+}
+
+.toast {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: start;
+  padding: 12px 12px 14px;
+  overflow: hidden;
+  background: var(--tbl);
+  color: var(--ink);
+  border: 1px solid var(--toast-bd);
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 12%);
+  transition: opacity 0.2s ease, translate 0.2s ease;
+}
+
+/* Entry animation: the toast starts from here the first time it renders. */
+@starting-style {
+  .toast {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+.toast.success { --toast-bd: var(--ok-bd); --toast-acc: var(--ok); }
+.toast.error { --toast-bd: var(--al-bd); --toast-acc: var(--al-ico); }
+
+.toast.leaving {
+  opacity: 0;
+  translate: 12px 0;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--toast-acc);
+  color: #fff;
+}
+
+.toast.success .i-error,
+.toast.error .i-success {
+  display: none;
+}
+
+.text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.15em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.message {
+  margin: 2px 0 0;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.close {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* Success toasts count down with a shrinking bar; when its animation ends, the toast is dismissed. Hover or
+   keyboard focus inside the toast pauses it, so it never vanishes while being read or used. */
+.timer {
+  display: none;
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: var(--border);
+}
+
+.toast.success .timer {
+  display: block;
+}
+
+.timer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--toast-acc);
+  transform-origin: left;
+  animation: countdown var(--toast-duration, 5s) linear forwards;
+}
+
+.toast:hover .timer::after,
+.toast:focus-within .timer::after {
+  animation-play-state: paused;
+}
+
+@keyframes countdown {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    transition: none;
+  }
+}

@@ -1,0 +1,30 @@
+<form>
+    <header>
+        <h1>Add Store Handle</h1>
+        <button type="button" id="close" aria-label="Close">
+            <svg width="12" height="12" viewBox="0 0 10 10" aria-hidden="true">
+                <path d="M2 2l6 6M8 2L2 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+            </svg>
+        </button>
+    </header>
+    <label class="sr-only" for="store-handle">Store Handle</label>
+    <div class="store-handle-container">
+        <input type="text" id="store-handle" name="store-handle" placeholder="New store handle..." required aria-required />
+        <input type="checkbox" id="set-domain" name="set-domain" />
+        <label for="set-domain">Set Domain</label>
+    </div>
+    <div>
+        <label class="sr-only" for="custom-domain">Store Domain</label>
+        <input type="text" inputmode="url" id="custom-domain" name="custom-domain" placeholder="shop.example.com" autocomplete="off" spellcheck="false" hidden>
+    </div>
+    <div>
+        <button type="submit" aria-label="Add store" title="Add store">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.25 3.25L13 4.5"/></svg>
+            Submit
+        </button>
+        <button type="reset" class="cancel" aria-label="Cancel" title="Cancel">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+            Cancel
+        </button>
+    </div>
+</form>

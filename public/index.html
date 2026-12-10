@@ -2,45 +2,50 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
-    <meta
-      name="description"
-      content="Web site created using create-react-app"
-    />
-    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
-    <!--
-      manifest.json provides metadata used when your web app is installed on a
-      user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
-    -->
-    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    <!--
-      Notice the use of %PUBLIC_URL% in the tags above.
-      It will be replaced with the URL of the `public` folder during the build.
-      Only files inside the `public` folder can be referenced from the HTML.
-
-      Unlike "/favicon.ico" or "favicon.ico", "%PUBLIC_URL%/favicon.ico" will
-      work correctly both with client-side routing and a non-root public URL.
-      Learn how to configure a non-root public URL by running `npm run build`.
-    -->
-    <title>React App</title>
+    <link rel="icon" href="./icon32.png" />
+    <link rel="stylesheet" href="./main.css" />
+    <title>Shopify Themes</title>
   </head>
   <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root"></div>
-    <!--
-      This HTML file is a template.
-      If you open it directly in the browser, you will see an empty page.
-
-      You can add webfonts, meta tags, or analytics to this file.
-      The build step will place the bundled scripts into the <body> tag.
-
-      To begin the development, run `npm start` or `yarn start`.
-      To create a production bundle, use `npm run build` or `yarn build`.
-    -->
+    <div id="app">
+      <div class="control-bar">
+        <store-select-input></store-select-input>
+        <search-input role="search"></search-input>
+        <extension-actions></extension-actions>
+      </div>
+      <store-handle-form data-show="false"></store-handle-form>
+      <div class="table-container">
+        <table id="table" aria-label="Preview themes">
+          <colgroup>
+            <col>
+            <col class="c-date">
+            <col class="c-date">
+            <col class="c-act">
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">Preview Theme</th>
+              <th scope="col" class="num date">Updated</th>
+              <th scope="col" class="num date">Created</th>
+              <th scope="col" class="act">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p class="tt-empty" id="empty" hidden></p>
+      </div>
+      <alert-message id="no-stores-alert" data-show="false" aria-hidden="true" role="alert">
+        <p><strong>Please add a Shopify store handle below to begin viewing your store themes.</strong> Make sure you have an active session of your store's administration dashboard open in a tab on the same browser.</p>
+      </alert-message>
+      <alert-message id="no-auth-alert" data-show="false" aria-hidden="true" role="alert">
+        <p><strong>There is no active session for your Shopify store.</strong> Please <a target="_blank" class="login-link">login</a> into Shopify and retry.</p>
+      </alert-message>
+      <pagination-controls data-current-index="0" data-total-rows="0" data-per-page="10"></pagination-controls>
+    </div>
+    <!-- role, aria-modal, aria-label and aria-hidden are set by the component from data-show/data-mode -->
+    <help-page data-show="false" data-mode="welcome"></help-page>
+    <toast-stack></toast-stack>
+    <script src="./main.js"></script>
   </body>
 </html>
