@@ -97,6 +97,7 @@ async function initPopup() {
   // If the user has only one store, make it active automatically so they see its themes right away.
   if (settingsState.store_handles.length === 1) {
     await session.set({ active_store: settingsState.store_handles[0] });
+    await getStoreThemes(settingsState.store_handles[0]);
   }
 
   render(settingsState, sessionState);
