@@ -1,0 +1,26 @@
+:host {
+  display: none;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 6px 18px;
+  padding: 10px 12px;
+  background: var(--al-bg);
+  border-bottom: 1px solid var(--al-bd);
+  color: var(--al-ink);
+  line-height: 1.45;
+  font-weight: 400;
+}
+
+:host([data-show="true"]) {
+  display: flex;
+}
+
+:host svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--al-ico);
+}
+
+:host p {
+  margin: 0;
+}

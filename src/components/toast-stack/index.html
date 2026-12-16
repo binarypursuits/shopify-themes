@@ -1,0 +1,22 @@
+<!-- One manual popover holds the whole stack, so toasts sit above everything (help page included)
+     and stack in normal flow instead of each needing its own top-layer position. -->
+<div id="stack" popover="manual" role="region" aria-label="Notifications"></div>
+<!-- Fallback announcer for browsers without document.ariaNotify(); present from load so it's announced. -->
+<div id="announcer" class="sr-only" aria-live="polite"></div>
+
+<template id="toast-template">
+    <div class="toast">
+        <span class="icon" aria-hidden="true">
+            <svg class="i-success" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
+            <svg class="i-error" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M8 3.5v5.5"/><path d="M8 12.25v.25"/></svg>
+        </span>
+        <div class="text">
+            <p class="title"></p>
+            <p class="message"></p>
+        </div>
+        <button type="button" class="close" aria-label="Dismiss notification" title="Dismiss">
+            <svg width="12" height="12" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+        <span class="timer" aria-hidden="true"></span>
+    </div>
+</template>
