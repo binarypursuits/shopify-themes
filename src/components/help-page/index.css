@@ -40,26 +40,22 @@
   justify-content: space-between;
   height: 44px;
   padding: 0 12px 0 16px;
-  background: var(--head);
+  background: var(--head) linear-gradient(180deg, #403d39 0%, #33312d 100%);
+  box-shadow: rgb(33 35 38 / 10%) 0 10px 10px -10px;
   color: var(--headink);
 }
 
 :host header .brand {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
+  gap: 10px;
+  font-size: 16px;
   font-weight: 600;
 }
 
-:host header .brand .logo {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  background: var(--acc);
-  color: var(--accink);
-  display: grid;
-  place-items: center;
+:host header .brand span {
+  font-weight: 500;
+  font-size: 12px;
 }
 
 :host header button {
@@ -359,14 +355,18 @@
   cursor: pointer;
 }
 
-:host footer button[type="button"] :hover {
+:host footer button[type="button"]:hover {
   background: var(--hover);
 }
 
-/* ---------- Focus ---------- */
+/* ---------- Focus: `all: unset` above strips the UA focus ring; restore it. ---------- */
 :host header button:focus-visible,
-:host footer button[type="submit"]:focus-visible,
-:host footer button[type="button"] :focus-visible,
+:host footer button[type="button"]:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* ---------- Modes ---------- */
 :host([data-mode="help"]) .only-welcome {
   display: none;
 }

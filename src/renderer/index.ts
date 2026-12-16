@@ -89,12 +89,14 @@ export function render(settingsState: SettingsState, sessionState: SessionState)
     if (emptyEl) {
       emptyEl.hidden = true;
     }
+
     // Zero the pagination too, or it keeps showing the previous load's count and pages.
     const paginationEl = document.querySelector('pagination-controls');
     if (paginationEl) {
       paginationEl.dataset.totalRows = '0';
       paginationEl.dataset.currentIndex = '0';
     }
+
     return;
   }
 
@@ -185,5 +187,6 @@ function renderEmptyState(sessionState: SessionState, tableIsEmpty: boolean) {
     strong.textContent = 'No preview themes.';
     emptyEl.replaceChildren(strong, ` ${sessionState.active_store} has no unpublished themes.`);
   }
+
   emptyEl.hidden = false;
 }

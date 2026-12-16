@@ -24,6 +24,12 @@
   color: var(--focus);
 }
 
+/* `all: unset` above strips the UA focus ring; restore it. */
+:host button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
 :host button:disabled {
   cursor: not-allowed;
 }

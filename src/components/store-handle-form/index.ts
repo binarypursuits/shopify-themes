@@ -76,6 +76,13 @@ class StoreHandleInput extends HTMLElement {
     }
 
     this.render();
+
+    // Focus the handle field when the form opens. Only on the transition to shown, not on every
+    // render, or focus would jump back here while the user is on the domain field or buttons.
+    if (name === 'data-show' && newValue === 'true') {
+      const handleInput = this.initializeShadowRoot().querySelector('#store-handle') as HTMLInputElement;
+      handleInput.focus();
+    }
   }
 
   /**
@@ -194,11 +201,17 @@ class StoreHandleInput extends HTMLElement {
     const isEdit = Boolean(this.dataset.storeHandle);
     const heading = shadowRoot.querySelector('h1');
     if (heading) {
-      heading.textContent = isEdit ? 'Edit Store Handle' : 'Add Store Handle';
+      heading.textContent = isEdit ? 'Edit Shopify Store' : 'Add Shopify Store';
     }
+
     const submit = shadowRoot.querySelector('button[type="submit"]');
-    submit?.setAttribute('aria-label', isEdit ? 'Save store' : 'Add store');
-    submit?.setAttribute('title', isEdit ? 'Save store' : 'Add store');
+    if (!submit) {
+      console.warn('No submit button found in <store-handle-form> shadow DOM.');
+      return;
+    }
+
+    submit.setAttribute('aria-label', isEdit ? 'Save store' : 'Add store');
+    submit.setAttribute('title', isEdit ? 'Save store' : 'Add store');
 
     if (this.dataset.storeHandle) {
       const input = shadowRoot.querySelector('#store-handle') as HTMLInputElement;
@@ -213,6 +226,16 @@ class StoreHandleInput extends HTMLElement {
       this.setDomainShown(false);
     }
   }
+}
+
+export function getStoreHandleFormElement() {
+  const form = document.querySelector<StoreHandleInput>('store-handle-form');
+  if (!form) {
+    console.warn('No <store-handle-form> element found in the document.');
+    return;
+  }
+
+  return form;
 }
 
 function getString(formData: FormData, name: string): string {

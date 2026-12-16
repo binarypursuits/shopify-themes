@@ -8,6 +8,7 @@ export function appendDateTime(parent: HTMLElement, iso: string): void {
     parent.append('—');
     return;
   }
+
   const time = document.createElement('span');
   time.className = 'muted time';
   time.textContent = clock.format(d);

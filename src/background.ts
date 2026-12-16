@@ -46,6 +46,7 @@ async function listPreviewThemes(rawHandle: string): Promise<ShopifyTheme[]> {
     ?.includes('json')) {
     throw new Error('NOT_SIGNED_IN_OR_ENDPOINT_GONE');
   }
+
   const { themes } = (await res.json()) as ThemesResponse;
   return themes
     .filter((t) => t.role === 'unpublished')
@@ -73,7 +74,7 @@ chrome.runtime.onMessage.addListener(
     _sender: chrome.runtime.MessageSender,
     sendResponse: (response: ListPreviewThemesResponse) => void,
   ): boolean => {
-    if (!isListPreviewThemesMessage(message)) return false;
+    if (!isListPreviewThemesMessage(message)) {return false;}
 
     listPreviewThemes(message.handle)
       .then((themes) => { sendResponse({ ok: true, themes }); })

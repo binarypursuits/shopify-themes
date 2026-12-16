@@ -129,6 +129,7 @@ async function getStoreThemes(store: string) {
     if (await session.get('active_store') === store) {
       await session.set({ loading: false, error_message: err instanceof Error ? err.message : String(err) });
     }
+
     return;
   }
 
@@ -191,6 +192,7 @@ async function updateStoreHandles(newHandle: string, customDomain?: string, oldH
     // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
     delete domainMappings[oldHandle];
   }
+
   if (customDomain) {
     domainMappings[newHandle] = customDomain;
   } else {
@@ -220,6 +222,7 @@ function describeSaveError(err: unknown): string {
   if (/QUOTA_BYTES|MAX_WRITE_OPERATIONS/i.test(text)) {
     return 'Chrome\'s synced storage is full or busy. Remove a store or wait a minute, then try again.';
   }
+
   return 'Something went wrong, please try again in a bit.';
 }
 
@@ -413,20 +416,37 @@ async function removeStoreHandle(handle: string) {
 
   const sessionState = await session.getAll();
   if (sessionState.active_store === handle) {
-    // Drop everything tied to the removed store, or its themes stay listed with broken links.
-    await session.set({
-      active_store: '',
-      themes: [],
-      loading: false,
-      error_message: '',
-      search: '',
-      current_index: 0,
-      combo_open: false,
-    });
+    await clearActiveStore({ combo_open: false });
     return;
   }
 
   await session.set({ combo_open: false });
+}
+
+/**
+ * Unsets the active store and drops everything tied to it, or its themes stay listed with broken links.
+ * The active_store watcher then runs with '' and getStoreThemes() returns without fetching.
+ */
+async function clearActiveStore(extra: Partial<SessionState> = {}) {
+  await session.set({
+    active_store: '',
+    themes: [],
+    loading: false,
+    error_message: '',
+    search: '',
+    current_index: 0,
+    ...extra,
+  });
+}
+
+/**
+ * Event is fired when the user clicks the clear button in the store-select-input component.
+ * combo_open is left alone: the component moves focus to its input, which opens the list
+ * so another store can be picked.
+ */
+function onClearActiveStore(_event: GlobalEventHandlersEventMap['clear-active-store']) {
+  clearActiveStore()
+    .catch(console.warn);
 }
 
 function onRemoveStoreHandle(event: GlobalEventHandlersEventMap['remove-store-handle']) {
@@ -443,6 +463,7 @@ function onDOMContentLoaded() {
   document.addEventListener('show-store-handle-form', onShowStoreHandleForm);
   document.addEventListener('close-store-handle-form', onCloseStoreHandleForm);
   document.addEventListener('remove-store-handle', onRemoveStoreHandle as EventListener);
+  document.addEventListener('clear-active-store', onClearActiveStore);
   document.addEventListener('select-open-state', onSelectOpenState as EventListener);
   document.addEventListener('set-search-input', onSetSearchInput as EventListener);
   document.addEventListener('set-pagination-state', onSetPaginationState as EventListener);

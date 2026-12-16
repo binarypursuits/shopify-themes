@@ -35,7 +35,8 @@ class PreviewThemeActions extends HTMLElement {
   }
 
   public disconnectedCallback() {
-    this.shadowRoot?.removeEventListener('click', this.onClickBound);
+    const shadowRoot = this.initializeShadowRoot();
+    shadowRoot.removeEventListener('click', this.onClickBound);
   }
 
   public attributeChangedCallback(_name: string, _oldValue: string, _newValue: string) {

@@ -35,6 +35,14 @@ export default defineConfig([
       "@stylistic/indent": ["error", 2, { MemberExpression: 1 }],
       "@stylistic/quotes": ["error", "single", { avoidEscape: true }],
       "@stylistic/comma-dangle": "off",
+      // Always follow an if statement (including its else chain) with a blank line,
+      // unless it is the last statement in its block.
+      "@stylistic/padding-line-between-statements": [
+        "error",
+        { blankLine: "always", prev: "if", next: "*" },
+      ],
+      // Always use braces around if/else/loop bodies, even one-liners.
+      curly: ["error", "all"],
       "@typescript-eslint/non-nullable-type-assertion-style": "off",
       "@typescript-eslint/no-unused-vars": [
         "error",

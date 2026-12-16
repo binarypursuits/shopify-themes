@@ -84,6 +84,7 @@ class ToastStack extends HTMLElement {
       if (removed) {
         return;
       }
+
       removed = true;
       const next = (toast.nextElementSibling ?? toast.previousElementSibling) as HTMLElement | null;
       toast.remove();
@@ -145,6 +146,7 @@ export function showToast(options: ToastOptions) {
     console.warn('Unable to find <toast-stack> element');
     return;
   }
+
   stack.show(options);
 }
 

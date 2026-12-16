@@ -22,7 +22,6 @@ class PaginationControls extends HTMLElement {
     perPage: string;
   };
 
-  private totalPages = 0;
   private listenersInitialized = false;
   private onPaginationFirstClickBound = this.onPaginationFirstClick.bind(this);
   private onPaginationPrevClickBound = this.onPaginationPrevClick.bind(this);
@@ -82,8 +81,9 @@ class PaginationControls extends HTMLElement {
   }
 
   private onPaginationLastClick(_event: Event) {
-    const newPage = this.totalPages - 1;
-    this.dispatchPaginationEvent(newPage, parseInt(this.dataset.perPage, 10));
+    const perPage = parseInt(this.dataset.perPage, 10);
+    const totalPages = Math.ceil(parseInt(this.dataset.totalRows, 10) / perPage);
+    this.dispatchPaginationEvent(Math.max(totalPages - 1, 0), perPage);
   }
 
   private onPerPageChange(event: Event) {
@@ -159,6 +159,7 @@ class PaginationControls extends HTMLElement {
           nextEl.disabled = true;
           lastEl.disabled = true;
         }
+
         break;
       case 3:
         if (currentPage === 1) {
@@ -177,6 +178,7 @@ class PaginationControls extends HTMLElement {
           nextEl.disabled = true;
           lastEl.disabled = true;
         }
+
         break;
       default:
         firstEl.disabled = currentPage === 1;

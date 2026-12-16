@@ -50,22 +50,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "${{ needs.release-please.outputs.tag_name }}" chrome.zip firefox.zip
 
-      - name: Publish to Chrome Web Store
-        env:
-          EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
-          PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
-          CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
-          CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
-          REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
-        run: npx chrome-webstore-upload-cli --source chrome.zip
+      # Publish to store temporarily disabled to test versioning and release-please workflow. Uncomment the following steps to enable publishing.
 
-      - name: Submit to Firefox Add-ons
-        env:
-          WEB_EXT_API_KEY: ${{ secrets.AMO_API_KEY }}
-          WEB_EXT_API_SECRET: ${{ secrets.AMO_API_SECRET }}
-        run: >
-          npx web-ext sign
-          --source-dir dist/firefox
-          --channel listed
-          --upload-source-code source.zip
-          --approval-timeout 0
+      # - name: Publish to Chrome Web Store
+      #   env:
+      #     EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+      #     PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+      #     CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+      #     CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+      #     REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+      #   run: npx chrome-webstore-upload-cli --source chrome.zip
+
+      # - name: Submit to Firefox Add-ons
+      #   env:
+      #     WEB_EXT_API_KEY: ${{ secrets.AMO_API_KEY }}
+      #     WEB_EXT_API_SECRET: ${{ secrets.AMO_API_SECRET }}
+      #   run: >
+      #     npx web-ext sign
+      #     --source-dir dist/firefox
+      #     --channel listed
+      #     --upload-source-code source.zip
+      #     --approval-timeout 0
