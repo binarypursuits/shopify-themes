@@ -45,20 +45,13 @@ export async function purgeLegacyStorage(
   await Promise.all(
     areas.map(async (name) => {
       const area = chrome.storage[name] as chrome.storage.StorageArea | undefined;
-<<<<<<< HEAD
+
       if (!area) { return; }
 
       try {
         const all: Record<string, unknown> = await area.get(null);
         const legacy = Object.keys(all).filter((key) => !isCurrentKey(key));
         if (legacy.length) { await area.remove(legacy); }
-=======
-      if (!area) return;
-      try {
-        const all: Record<string, unknown> = await area.get(null);
-        const legacy = Object.keys(all).filter((key) => !isCurrentKey(key));
-        if (legacy.length) await area.remove(legacy);
->>>>>>> fd79c3b (feat: added logic to account of legacy store values and key, updated cspell.json)
       } catch (error) {
         // Most likely an area that this context isn't allowed to access.
         // Another context (normally the service worker) will purge it.
@@ -79,12 +72,8 @@ let ready: Promise<void> | undefined;
 export function ensureStorageReady(): Promise<void> {
   ready ??= (async () => {
     const marker: Record<string, unknown> = await chrome.storage.local.get(SCHEMA_KEY);
-<<<<<<< HEAD
     if (marker[SCHEMA_KEY] === SCHEMA_VERSION) { return; }
 
-=======
-    if (marker[SCHEMA_KEY] === SCHEMA_VERSION) return;
->>>>>>> fd79c3b (feat: added logic to account of legacy store values and key, updated cspell.json)
     await purgeLegacyStorage();
     // Written last, so an interrupted purge runs again next time.
     await chrome.storage.local.set({ [SCHEMA_KEY]: SCHEMA_VERSION });
@@ -198,6 +187,7 @@ export function createStore<T extends object>(
             : (change.newValue as T[typeof key]);
         any = true;
       }
+
       if (any) { listener(changed); }
     };
     chrome.storage.onChanged.addListener(handler);
