@@ -11,7 +11,7 @@ import './components/theme-actions';
 import './components/help-page';
 import { render } from './renderer';
 import { normalizeCustomDomain } from './custom-domain';
-import { showToast } from './components/toast-stack';
+import * as DOMHelper from './dom-helper';
 
 export interface SettingsState {
   intro_screen: boolean;
@@ -72,10 +72,8 @@ async function initPopup() {
     await settings.set({ intro_screen: true });
     await session.set({ show_help_page: true });
   } else {
-    const helpPage = document.querySelector('help-page');
-    if (helpPage) {
-      helpPage.dataset.mode = 'help';
-    }
+    const helpPage = DOMHelper.getStoreHelpPage();
+    helpPage.dataset.mode = 'help';
   }
 
   settings.subscribe((changed) => {
@@ -217,46 +215,49 @@ async function updateStoreHandles(newHandle: string, customDomain?: string, oldH
 }
 
 /** User-facing reason a save failed. chrome.storage.sync has small per-item and total quotas. */
-function describeSaveError(err: unknown): string {
-  const text = err instanceof Error ? err.message : String(err);
-  if (/QUOTA_BYTES|MAX_WRITE_OPERATIONS/i.test(text)) {
-    return 'Chrome\'s synced storage is full or busy. Remove a store or wait a minute, then try again.';
-  }
+// function describeSaveError(err: unknown): string {
+//   const text = err instanceof Error ? err.message : String(err);
+//   if (/QUOTA_BYTES|MAX_WRITE_OPERATIONS/i.test(text)) {
+//     return 'Chrome\'s synced storage is full or busy. Remove a store or wait a minute, then try again.';
+//   }
 
-  return 'Something went wrong, please try again in a bit.';
-}
+//   return 'Something went wrong, please try again in a bit.';
+// }
 
 async function saveStoreHandle(newHandle: string, customDomain?: string, oldHandle?: string) {
-  let result: StoreSaveResult;
   try {
-    result = await updateStoreHandles(newHandle, customDomain, oldHandle);
+    await updateStoreHandles(newHandle, customDomain, oldHandle);
   } catch (err) {
     console.warn(err);
     // The form stays open with what the user entered (it only resets when it closes), so the
     // error is visible there too and they can retry without retyping.
-    showToast({ type: 'error', title: 'Error', message: describeSaveError(err) });
+    // showToast({ type: 'error', title: 'Error', message: describeSaveError(err) });
+
+    // TODO: Show Alert in place of above toast
     return;
   }
 
-  const messages: Record<StoreSaveResult, string> = {
-    added: `You have successfully added ${newHandle}.`,
-    renamed: `${oldHandle ?? ''} was renamed to ${newHandle}.`,
-    updated: `Your changes to ${newHandle} were saved.`,
-  };
-  showToast({ type: 'success', title: 'Success', message: messages[result] });
+  // const messages: Record<StoreSaveResult, string> = {
+  //   added: `You have successfully added ${newHandle}.`,
+  //   renamed: `${oldHandle ?? ''} was renamed to ${newHandle}.`,
+  //   updated: `Your changes to ${newHandle} were saved.`,
+  // };
+  // showToast({ type: 'success', title: 'Success', message: messages[result] });
+
+  // TODO: Show Alert in place of above toast
 }
 
 function onAddStoreHandle(event: GlobalEventHandlersEventMap['add-store-handle']) {
   void saveStoreHandle(event.detail.handle, event.detail.domain, event.detail.old_handle);
 }
 
-function onShowStoreHandleForm(_event: GlobalEventHandlersEventMap['show-store-handle-form']) {
+function onShowStoreHandleForm(_event: Event) {
   session
     .set({ combo_open: false, show_store_form: true })
     .catch(console.warn);
 }
 
-function onCloseStoreHandleForm(_event: GlobalEventHandlersEventMap['show-store-handle-form']) {
+function onCloseStoreHandleForm(_event: Event) {
   session
     .set({ show_store_form: false })
     .catch(console.warn);
@@ -376,11 +377,7 @@ function onHelpPageOpen(_event: GlobalEventHandlersEventMap['help-page-open']) {
 
 async function editStoreHandle(handle: string) {
   const state = await settings.getAll();
-  const form = document.querySelector('store-handle-form');
-  if (!form) {
-    console.warn('Unable to find <store-handle-form> element');
-    return;
-  }
+  const form = DOMHelper.getStoreHandleForm();
 
   form.dataset.storeHandle = handle;
 

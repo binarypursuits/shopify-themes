@@ -10,9 +10,18 @@ class StoreHandleInput extends HTMLElement {
 
   declare readonly dataset: {
     /**
+     * Whether the form is currently submitting (waiting for a response from the background script).
+     */
+    loading: 'false' | 'true';
+    /**
      * Boolean value used to show the form content
      */
     show: 'false' | 'true';
+
+    /**
+     * The current state of the form submission, either success or error. This is used to show a success or error message after the form is submitted.
+     */
+    submitState: 'success' | 'error';
 
     /**
      * The store handle associated with a Shopify store
@@ -226,16 +235,6 @@ class StoreHandleInput extends HTMLElement {
       this.setDomainShown(false);
     }
   }
-}
-
-export function getStoreHandleFormElement() {
-  const form = document.querySelector<StoreHandleInput>('store-handle-form');
-  if (!form) {
-    console.warn('No <store-handle-form> element found in the document.');
-    return;
-  }
-
-  return form;
 }
 
 function getString(formData: FormData, name: string): string {
