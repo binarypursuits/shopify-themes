@@ -32,7 +32,11 @@ export function dataRow(theme: ShopifyTheme, storeHandle: string, needle: string
   return tr;
 }
 
-const fullDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short', hourCycle: 'h23' });
+const fullDate = new Intl.DateTimeFormat('en-US', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  hourCycle: 'h23'
+});
 
 function formatDate(iso: string, fmt: Intl.DateTimeFormat): string {
   const d = new Date(iso);
