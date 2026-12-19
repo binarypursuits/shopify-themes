@@ -7,7 +7,7 @@
   overflow: hidden;
   background: var(--tbl);
   color: var(--ink);
-  border: 1px solid var(--toast-bd);
+  border-left: 4px solid var(--toast-bd);
   box-shadow: 0 4px 14px rgb(0 0 0 / 12%);
   transition: opacity 0.2s ease, translate 0.2s ease;
   width: 100%;
@@ -21,45 +21,29 @@
   }
 }
 
-:host([data-type="success"]) {
-  border-color: var(--ok-bd);
-}
-
 :host .icon {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  color: #fff;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  background-color: #fff;
 }
 
-:host([data-type="success"]) .icon {
-  background: var(--ok);
+:host([data-type="success"]) {
+  border-left: 4px solid var(--ok-ico);
 }
 
 :host([data-type="error"]) {
-  border-color: var(--al-bd);
-}
-
-:host([data-type="error"]) .icon {
-  background: var(--al-ico);
+  border-left: 4px solid var(--err-ico);
 }
 
 :host([data-type="warning"]) {
-  border-color: var(--wrn-bd);
-}
-
-:host([data-type="warning"]) .icon {
-  background: var(--wrn);
+  border-left: 4px solid var(--wrn);
 }
 
 :host([data-type="info"]) {
-  border-color: var(--inf-bd);
-}
-
-:host([data-type="info"]) .icon {
-  background: var(--inf);
+  border-left: 4px solid var(--inf-ico);
 }
 
 :host(.leaving) {
@@ -69,23 +53,56 @@
 
 :host .i-error,
 :host .i-success,
-:host .i-warning, {
+:host .i-warning,
+:host .i-info {
   display: none;
 }
 
-:host([data-type="success"]) .i-warning {
+:host .i-success {
+  color: var(--ok-ico);
+}
+
+:host .i-error {
+  color: var(--err-ico);
+}
+
+:host .i-warning {
+  color: var(--wrn);
+}
+
+:host .i-info {
+  color: var(--inf-ico);
+}
+
+:host([data-type="success"]) .icon {
+  border: 1px solid var(--ok-ico);
+}
+
+:host([data-type="success"]) .i-success {
   display: block;
 }
 
-:host([data-type="error"]) .i-warning {
+:host([data-type="error"]) .icon {
+  border: 1px solid var(--err-ico);
+}
+
+:host([data-type="error"]) .i-error {
   display: block;
+}
+
+:host([data-type="warning"]) .icon {
+  border: 1px solid var(--wrn);
 }
 
 :host([data-type="warning"]) .i-warning {
   display: block;
 }
 
-:host([data-type="info"]) .i-warning {
+:host([data-type="info"]) .icon {
+  border: 1px solid var(--inf-ico);
+}
+
+:host([data-type="info"]) .i-info {
   display: block;
 }
 

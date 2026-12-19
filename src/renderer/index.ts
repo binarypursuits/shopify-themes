@@ -83,7 +83,7 @@ function renderEmptyContainer(storeHandles: string[], session: SessionState) {
 
   if (!storeHandles.length && !session.show_store_form) {
     const alertEl = document.createElement('alert-message');
-    alertEl.dataset.type = 'info';
+    alertEl.dataset.type = 'warning';
     alertEl.dataset.title = 'Please add a Shopify store handle below to begin viewing your store themes.';
     alertEl.dataset.closable = 'true';
     alertEl.dataset.fadeTime = '0';

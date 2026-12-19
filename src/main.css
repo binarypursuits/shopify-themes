@@ -38,6 +38,13 @@
   --al-ico: #b4441a;
   --ok: #2e7d4f;
   --ok-bd: #b9d8c4;
+  --ok-ico: #16a34a;
+  --err-ico: #e11d2a;
+  --inf-ico: #1d6ff2;
+  --inf: #e8f1fe;
+  --inf-bd: #b5d0fb;
+  --wrn: #d97706;
+  --wrn-bd: #f1d39b;
 
   color-scheme: light;
 }
@@ -80,6 +87,13 @@
   --al-ico: #eb5e28;
   --ok: #2e7d4f;
   --ok-bd: #2f5a40;
+  --ok-ico: #34d058;
+  --err-ico: #ff4d55;
+  --inf-ico: #4c95ff;
+  --inf: #22314a;
+  --inf-bd: #2b4a78;
+  --wrn: #e08a1e;
+  --wrn-bd: #6b4f1f;
 
   color-scheme: dark;
 }
