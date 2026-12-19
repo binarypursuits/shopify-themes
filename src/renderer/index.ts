@@ -52,27 +52,20 @@ function renderStoreHandleForm(showStoreForm: boolean) {
   }
 }
 
-
-/** Shows #empty with the reason the table has no rows: a load error, no search matches, or no preview themes. */
-function renderEmptyState(alertMessage?: HTMLElementTagNameMap['alert-message']) {
+function renderAlert(alert: HTMLElementTagNameMap['alert-message']) {
   // Clear leftover skeleton/stale rows and the empty-state message so only the alert shows.
   const rowsEl = DOMHelper.getRowsContainer();
   rowsEl.replaceChildren();
 
-  const emptyEl = DOMHelper.getEmptyContainer();
-  const strong = document.createElement('strong');
-  if (alertMessage) {
-    emptyEl.appendChild(alertMessage);
-  } else {
-    strong.textContent = 'No preview themes.';
-    emptyEl.replaceChildren(strong, 'Unable to find unpublished themes.');
-  }
+  // Clear leftover alerts
+  const alertEl = DOMHelper.getAlertContainer();
+  alertEl.innerHTML = '';
+  alertEl.appendChild(alert);
 
   // Zero the pagination too, or it keeps showing the previous load's count and pages.
   const paginationEl = DOMHelper.getPaginationControls();
   paginationEl.dataset.totalRows = '0';
   paginationEl.dataset.currentIndex = '0';
-  emptyEl.hidden = false;
 }
 
 function renderEmptyContainer(storeHandles: string[], session: SessionState) {
@@ -83,14 +76,15 @@ function renderEmptyContainer(storeHandles: string[], session: SessionState) {
 
   if (!storeHandles.length && !session.show_store_form) {
     const alertEl = document.createElement('alert-message');
-    alertEl.dataset.type = 'warning';
-    alertEl.dataset.title = 'Please add a Shopify store handle below to begin viewing your store themes.';
+    alertEl.dataset.type = 'info';
+    alertEl.dataset.title = 'Add a Shopify store handle above to begin viewing your store themes.';
     alertEl.dataset.closable = 'true';
     alertEl.dataset.fadeTime = '0';
-    alertEl.dataset.message = 'Make sure you have an active session of your store\'s administration dashboard open in a tab on the same browser.';
+    alertEl.dataset.message = 'Make sure you have an active session of your store\'s administration dashboard open in another tab on the same browser.';
 
     alertEl.setAttribute('aria-hidden', 'false');
-    renderEmptyState(alertEl);
+    renderAlert(alertEl);
+    emptyEl.hidden = true;
 
     return;
   }
@@ -99,18 +93,21 @@ function renderEmptyContainer(storeHandles: string[], session: SessionState) {
   if (session.active_store && !session.loading && session.error_message.startsWith('NOT_SIGNED_IN')) {
     const message = `Please <a href="https://${session.active_store}.myshopify.com/admin" target="_blank" class="login-link">login</a> into Shopify and retry.</p>`;
     const alertEl = document.createElement('alert-message');
-    alertEl.dataset.type = 'error';
+    alertEl.dataset.type = 'warning';
     alertEl.dataset.title = 'There is no active session for your Shopify store.';
     alertEl.dataset.closable = 'true';
     alertEl.dataset.fadeTime = '0';
     alertEl.dataset.message = message;
     alertEl.setAttribute('aria-hidden', 'false');
-    renderEmptyState(alertEl);
+    renderAlert(alertEl);
+    emptyEl.hidden = true;
 
     return;
   }
 
-  emptyEl.hidden = true;
+  const strong = document.createElement('strong');
+  strong.textContent = 'No preview themes.';
+  emptyEl.replaceChildren(strong, 'Unable to find unpublished themes.');
 }
 
 function renderPaginationControls(rowCount: number, currentIndex: number, perPage: number) {

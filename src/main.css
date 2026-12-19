@@ -271,8 +271,22 @@ table tbody tr:nth-child(even) .sk { background: var(--sk-alt); }
 .sk-acts { display: flex; justify-content: flex-end; gap: 4px; }
 .sk-acts .sk.sq { flex: none; width: 22px; height: 22px; margin: 0; }
 
-.tt-empty { margin: 0; padding: 28px 12px; text-align: center; color: var(--muted); }
-.tt-empty strong { color: var(--ink); font-weight: 600; }
+#alert {
+  margin: 0;
+  padding: 6px 12px 12px;
+}
+
+#empty {
+  margin: 0;
+  padding: 28px 12px;
+  text-align: center;
+  color: var(--muted);
+}
+
+#empty strong {
+  color: var(--ink);
+  font-weight: 600;
+}
 
 /* Focus */
 .tt-cb-btn:focus-visible,

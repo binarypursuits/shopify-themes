@@ -71,6 +71,15 @@ export function getEmptyContainer() {
   return emptyEl;
 }
 
+export function getAlertContainer() {
+  const emptyEl = document.querySelector<HTMLElement>('#alert');
+  if (!emptyEl) {
+    throw new Error('Unable to find #alert element');
+  }
+
+  return emptyEl;
+}
+
 export function getRowsContainer() {
   const rowsEl = document.querySelector<HTMLElement>('#rows');
   if (!rowsEl) {
