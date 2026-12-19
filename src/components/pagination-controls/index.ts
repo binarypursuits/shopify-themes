@@ -97,7 +97,6 @@ class PaginationControls extends HTMLElement {
   }
 
   private render() {
-    console.log('render');
     const shadowRoot = this.initializeShadowRoot();
     if (!this.listenersInitialized) {
       const firstEl = shadowRoot.querySelector('#first') as HTMLButtonElement;

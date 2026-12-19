@@ -78,7 +78,6 @@ class ExtensionActions extends HTMLElement {
   }
 
   private render() {
-    console.log('render');
     const shadowRoot = this.initializeShadowRoot();
     const themeRefreshEl = shadowRoot.querySelector('#theme-refresh');
     if (!themeRefreshEl) {

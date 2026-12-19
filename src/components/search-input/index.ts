@@ -48,7 +48,6 @@ class SearchInput extends HTMLElement {
   }
 
   private onSearchChange(event: Event) {
-    console.log('onSearchChange: ', event);
     const input = event.target as HTMLInputElement;
     const searchValue = input.value.trim();
     const searchEvent = new CustomEvent('set-search-input', {
@@ -61,8 +60,7 @@ class SearchInput extends HTMLElement {
     input.dispatchEvent(searchEvent);
   }
 
-  private onClearSearchClick(event: Event) {
-    console.log('onClearSearchClick: ', event);
+  private onClearSearchClick(_event: Event) {
     const shadowRoot = this.initializeShadowRoot();
     const searchEl = shadowRoot.querySelector('#search') as HTMLInputElement;
     searchEl.value = '';
@@ -79,7 +77,6 @@ class SearchInput extends HTMLElement {
   }
 
   private render() {
-    console.log('render');
     const shadowRoot = this.initializeShadowRoot();
     const searchEl = shadowRoot.querySelector('#search') as HTMLInputElement;
     const clearSearchEl = shadowRoot.querySelector('#clear-search') as HTMLButtonElement;
