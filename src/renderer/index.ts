@@ -30,18 +30,22 @@ function renderHelpPage(showHelpPage: boolean) {
   appEl.removeAttribute('hidden');
 }
 
+/**
+ * Synced before the early returns below, and always written (even when empty), so removing the last
+ * or the active store clears the list and the combobox text instead of leaving stale values. const
+ */
 function renderStoreSelectInput(comboOpen: boolean, storeHandles: string[], activeStore: string) {
-  // Synced before the early returns below, and always written (even when empty), so removing the
-  // last or the active store clears the list and the combobox text instead of leaving stale values.
   const selectEl = DOMHelper.getStoreSelectInput();
   selectEl.dataset.selectOpen = comboOpen ? 'true' : 'false';
   selectEl.dataset.storeHandleCsv = storeHandles.join(',');
   selectEl.dataset.selectedStore = activeStore;
 }
 
+/**
+ * Also before the early returns: the form must open and close whatever else is on screen (e.g.
+ * editing a mistyped handle while the sign-in alert shows, or cancelling with no stores).
+ */
 function renderStoreHandleForm(showStoreForm: boolean) {
-  // Also before the early returns: the form must open and close whatever else is on screen
-  // (e.g. editing a mistyped handle while the sign-in alert shows, or cancelling with no stores).
   const form = DOMHelper.getStoreHandleForm();
   if (showStoreForm) {
     form.dataset.show = 'true';
