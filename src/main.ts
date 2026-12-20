@@ -113,7 +113,8 @@ async function getStoreThemes(store: string) {
     return;
   }
 
-  // Clear the search up front so it's gone while the new store loads, and stays gone if the load fails.
+  // Clear the search up front so it's gone while the new store loads, and stays gone if the load
+  // fails.
   await session.set({ loading: true, themes: [], error_message: '', search: '', current_index: 0 });
 
   let res: ListPreviewThemesResponse;
@@ -125,7 +126,11 @@ async function getStoreThemes(store: string) {
   } catch (err) {
     // The worker failed or never replied: drop the result if the user has moved on.
     if (await session.get('active_store') === store) {
-      await session.set({ loading: false, error_message: err instanceof Error ? err.message : String(err) });
+      await session.set({
+        loading: false,
+        error_message:
+          err instanceof Error ? err.message : String(err)
+      });
     }
 
     return;
@@ -167,9 +172,11 @@ function onThemeRefreshClick(_event: GlobalEventHandlersEventMap['theme-refresh'
   session.get('active_store').then(getStoreThemes).catch(console.warn);
 }
 
-type StoreSaveResult = 'added' | 'renamed' | 'updated';
-
-async function updateStoreHandles(newHandle: string, customDomain?: string, oldHandle?: string): Promise<StoreSaveResult> {
+async function updateStoreHandles(
+  newHandle: string,
+  customDomain?: string,
+  oldHandle?: string
+) {
   const state = await settings.getAll();
   const isRename = Boolean(oldHandle) && oldHandle !== newHandle;
   const isNew = !state.store_handles.includes(newHandle);
@@ -215,36 +222,46 @@ async function updateStoreHandles(newHandle: string, customDomain?: string, oldH
 }
 
 /** User-facing reason a save failed. chrome.storage.sync has small per-item and total quotas. */
-// function describeSaveError(err: unknown): string {
-//   const text = err instanceof Error ? err.message : String(err);
-//   if (/QUOTA_BYTES|MAX_WRITE_OPERATIONS/i.test(text)) {
-//     return 'Chrome\'s synced storage is full or busy. Remove a store or wait a minute, then try again.';
-//   }
+function describeSaveError(err: unknown): string {
+  const text = err instanceof Error ? err.message : String(err);
+  if (/QUOTA_BYTES|MAX_WRITE_OPERATIONS/i.test(text)) {
+    return 'Chrome\'s synced storage is full or busy. Remove a store or wait a minute, then try'
+      + 'again.';
+  }
 
-//   return 'Something went wrong, please try again in a bit.';
-// }
+  return 'Something went wrong, please try again in a bit.';
+}
 
 async function saveStoreHandle(newHandle: string, customDomain?: string, oldHandle?: string) {
   try {
     await updateStoreHandles(newHandle, customDomain, oldHandle);
-  } catch (err) {
-    console.warn(err);
-    // The form stays open with what the user entered (it only resets when it closes), so the
-    // error is visible there too and they can retry without retyping.
-    // showToast({ type: 'error', title: 'Error', message: describeSaveError(err) });
+  } catch (error) {
+    console.warn(error);
+    // The form stays open with what the user entered (it only resets when it closes), so the error
+    // is visible there too and they can retry without retyping. TODO: Figure out how to handle this
+    // as for the customer to see the alert in current state the modal needs to be closed
+    const message = describeSaveError(error);
+    const alertEl = document.createElement('alert-message');
+    alertEl.dataset.type = 'error';
+    alertEl.dataset.title = 'Oops, looks like there was an error!';
+    alertEl.dataset.closable = 'true';
+    alertEl.dataset.fadeTime = '5000';
+    alertEl.dataset.message = message;
+    alertEl.setAttribute('aria-hidden', 'false');
+    DOMHelper.renderAlert(alertEl);
 
-    // TODO: Show Alert in place of above toast
     return;
   }
 
-  // const messages: Record<StoreSaveResult, string> = {
-  //   added: `You have successfully added ${newHandle}.`,
-  //   renamed: `${oldHandle ?? ''} was renamed to ${newHandle}.`,
-  //   updated: `Your changes to ${newHandle} were saved.`,
-  // };
-  // showToast({ type: 'success', title: 'Success', message: messages[result] });
+  const alertEl = document.createElement('alert-message');
+  alertEl.dataset.type = 'success';
+  alertEl.dataset.title = 'Success';
+  alertEl.dataset.closable = 'true';
+  alertEl.dataset.fadeTime = '5000';
+  alertEl.dataset.message = `You have successfully added ${newHandle}.`;
+  alertEl.setAttribute('aria-hidden', 'false');
 
-  // TODO: Show Alert in place of above toast
+  DOMHelper.renderAlert(alertEl);
 }
 
 function onAddStoreHandle(event: GlobalEventHandlersEventMap['add-store-handle']) {
@@ -332,7 +349,11 @@ async function buildPreviewThemeUrl(storeHandle: string, themeId: number) {
   return url.toString();
 }
 
-async function executePreviewThemeAction(storeHandle: string, previewThemeId: number, action: 'copy' | 'new' | 'current' | 'incognito') {
+async function executePreviewThemeAction(
+  storeHandle: string,
+  previewThemeId: number,
+  action: 'copy' | 'new' | 'current' | 'incognito'
+) {
   const url = await buildPreviewThemeUrl(storeHandle, previewThemeId);
   switch (action) {
     case 'copy':
@@ -359,7 +380,10 @@ async function executePreviewThemeAction(storeHandle: string, previewThemeId: nu
 }
 
 function onPreviewThemeAction(event: GlobalEventHandlersEventMap['preview-theme-action']) {
-  executePreviewThemeAction(event.detail.store_handle, parseInt(event.detail.preview_theme_id, 10), event.detail.action)
+  executePreviewThemeAction(
+    event.detail.store_handle,
+    parseInt(event.detail.preview_theme_id, 10),
+    event.detail.action)
     .catch(console.warn);
 }
 
@@ -421,8 +445,8 @@ async function removeStoreHandle(handle: string) {
 }
 
 /**
- * Unsets the active store and drops everything tied to it, or its themes stay listed with broken links.
- * The active_store watcher then runs with '' and getStoreThemes() returns without fetching.
+ * Unsets the active store and drops everything tied to it, or its themes stay listed with broken
+ * links. The active_store watcher then runs with '' and getStoreThemes() returns without fetching.
  */
 async function clearActiveStore(extra: Partial<SessionState> = {}) {
   await session.set({

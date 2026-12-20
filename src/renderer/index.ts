@@ -80,7 +80,8 @@ function renderEmptyContainer(storeHandles: string[], session: SessionState) {
     alertEl.dataset.title = 'Add a Shopify store handle above to begin viewing your store themes.';
     alertEl.dataset.closable = 'true';
     alertEl.dataset.fadeTime = '0';
-    alertEl.dataset.message = 'Make sure you have an active session of your store\'s administration dashboard open in another tab on the same browser.';
+    alertEl.dataset.message = 'Make sure you have an active session of your store\'s ' +
+      'administration dashboard open in another tab on the same browser.';
 
     alertEl.setAttribute('aria-hidden', 'false');
     renderAlert(alertEl);
@@ -90,7 +91,8 @@ function renderEmptyContainer(storeHandles: string[], session: SessionState) {
   }
 
   // Covers both NOT_SIGNED_IN and NOT_SIGNED_IN_OR_ENDPOINT_GONE from the background worker.
-  if (session.active_store && !session.loading && session.error_message.startsWith('NOT_SIGNED_IN')) {
+  if (session.active_store &&
+    !session.loading && session.error_message.startsWith('NOT_SIGNED_IN')) {
     const message = `Please <a href="https://${session.active_store}.myshopify.com/admin" target="_blank" class="login-link">login</a> into Shopify and retry.</p>`;
     const alertEl = document.createElement('alert-message');
     alertEl.dataset.type = 'warning';
@@ -117,13 +119,14 @@ function renderPaginationControls(rowCount: number, currentIndex: number, perPag
   pagination.dataset.perPage = perPage.toString();
 }
 
-function renderTableRows(themes: ShopifyTheme[], perPage: number, currentIndex: number, activeStore: string, loading: boolean, search: string) {
-  if (themes.length > perPage) {
-    const start = currentIndex * perPage;
-    const end = start + perPage;
-    return themes.slice(start, end);
-  }
-
+function renderTableRows(
+  themes: ShopifyTheme[],
+  perPage: number,
+  currentIndex: number,
+  activeStore: string,
+  loading: boolean,
+  search: string
+) {
   let newRows: HTMLElement[] = [];
   if (!activeStore) {
     // No store selected: nothing to show, whatever loading/themes say.
@@ -168,10 +171,12 @@ export function render(settingsState: SettingsState, sessionState: SessionState)
   }
 
   let filteredThemes = filteredRows(sessionState);
-  renderStoreSelectInput(sessionState.combo_open, settingsState.store_handles, sessionState.active_store);
+  renderStoreSelectInput(sessionState.combo_open, settingsState.store_handles,
+    sessionState.active_store);
   renderStoreHandleForm(sessionState.show_store_form);
   renderEmptyContainer(settingsState.store_handles, sessionState);
-  renderPaginationControls(filteredThemes.length, sessionState.current_index, sessionState.per_page);
+  renderPaginationControls(filteredThemes.length, sessionState.current_index,
+    sessionState.per_page);
 
   if (filteredThemes.length > sessionState.per_page) {
     const start = sessionState.current_index * sessionState.per_page;
@@ -179,6 +184,7 @@ export function render(settingsState: SettingsState, sessionState: SessionState)
     filteredThemes = filteredThemes.slice(start, end);
   }
 
-  renderTableRows(filteredThemes, sessionState.per_page, sessionState.current_index, sessionState.active_store, sessionState.loading, sessionState.search);
+  renderTableRows(filteredThemes, sessionState.per_page, sessionState.current_index,
+    sessionState.active_store, sessionState.loading, sessionState.search);
   renderSearchInput(sessionState.search, filteredThemes.length);
 }

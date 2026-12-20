@@ -14,6 +14,9 @@ class AlertMessage extends HTMLElement {
     type: 'error' | 'success' | 'info' | 'warning';
   };
 
+  private listenersInitialized = false;
+  private onCloseClickBound = this.onCloseClick.bind(this);
+
   public connectedCallback() {
     this.initializeShadowRoot();
     this.render();
@@ -36,8 +39,23 @@ class AlertMessage extends HTMLElement {
     return shadowRoot;
   }
 
+  private onCloseClick(_event: Event) {
+    const event = new CustomEvent<null>('close-alert', {
+      bubbles: true,
+      composed: true
+    });
+
+    this.dispatchEvent(event);
+  }
+
   private render() {
     const shadowRoot = this.initializeShadowRoot();
+    if (!this.listenersInitialized) {
+      const closeEl = shadowRoot.querySelector('.close');
+      closeEl?.addEventListener('click', this.onCloseClickBound);
+      this.listenersInitialized = true;
+    }
+
     const titleEl = shadowRoot.querySelector('.title');
     if (!titleEl) {
       return;
@@ -55,6 +73,10 @@ class AlertMessage extends HTMLElement {
 }
 
 declare global {
+  interface GlobalEventHandlersEventMap {
+    'close-alert': CustomEvent<null>;
+  }
+
   interface HTMLElementTagNameMap {
     'alert-message': AlertMessage;
   }

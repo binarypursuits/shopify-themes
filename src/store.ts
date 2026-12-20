@@ -87,7 +87,8 @@ export function ensureStorageReady(): Promise<void> {
 export interface StoreOptions<T> {
   /** Every key of the state with its initial value. Defines the schema. */
   defaults: T;
-  /** local: persistent. session: in-memory, cleared on browser restart. sync: roams with the account. */
+  /** local: persistent. session: in-memory, cleared on browser restart. sync: roams with the
+   * account. */
   area?: StorageAreaName;
   /** Prefix for storage keys, so several stores can share one area. Nested under `BPST_V2:`. */
   namespace?: string;
@@ -206,7 +207,8 @@ export function createStore<T extends object>(
       enqueue(async () => {
         const storageKey = toStorageKey(key as keyof T & string);
         const raw: Record<string, unknown> = await storage.get(storageKey);
-        const prev = raw[storageKey] === undefined ? defaults[key] : (raw[storageKey] as T[typeof key]);
+        const prev =
+          raw[storageKey] === undefined ? defaults[key] : (raw[storageKey] as T[typeof key]);
         const next = fn(prev);
         await storage.set(toStorageShape({ [key]: next } as unknown as Partial<T>));
         return next;

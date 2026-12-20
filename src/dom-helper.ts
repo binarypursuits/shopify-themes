@@ -88,3 +88,29 @@ export function getRowsContainer() {
 
   return rowsEl;
 }
+
+export function renderAlert(alert: HTMLElementTagNameMap['alert-message']) {
+  // Clear leftover skeleton/stale rows and the empty-state message so only the alert shows.
+  const rowsEl = getRowsContainer();
+  rowsEl.replaceChildren();
+
+  // Clear leftover alerts
+  const alertEl = getAlertContainer();
+  alertEl.innerHTML = '';
+  alertEl.appendChild(alert);
+
+  // Zero the pagination too, or it keeps showing the previous load's count and pages.
+  const paginationEl = getPaginationControls();
+  paginationEl.dataset.totalRows = '0';
+  paginationEl.dataset.currentIndex = '0';
+}
+
+/**
+ * Removes the active alert being displayed. Requires no identifier because there is only one alert
+ * in the DOM at a time.
+ */
+export function removeAlert() {
+  // Clear leftover alerts
+  const alertEl = getAlertContainer();
+  alertEl.innerHTML = '';
+}

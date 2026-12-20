@@ -19,7 +19,8 @@ class StoreHandleInput extends HTMLElement {
     show: 'false' | 'true';
 
     /**
-     * The current state of the form submission, either success or error. This is used to show a success or error message after the form is submitted.
+     * The current state of the form submission, either success or error. This is used to show a
+     * success or error message after the form is submitted.
      */
     submitState: 'success' | 'error';
 
@@ -89,7 +90,8 @@ class StoreHandleInput extends HTMLElement {
     // Focus the handle field when the form opens. Only on the transition to shown, not on every
     // render, or focus would jump back here while the user is on the domain field or buttons.
     if (name === 'data-show' && newValue === 'true') {
-      const handleInput = this.initializeShadowRoot().querySelector('#store-handle') as HTMLInputElement;
+      const handleInput =
+        this.initializeShadowRoot().querySelector('#store-handle') as HTMLInputElement;
       handleInput.focus();
     }
   }
@@ -136,7 +138,8 @@ class StoreHandleInput extends HTMLElement {
     if (data.storeHandle === null) {
       const handleInput = form.elements.namedItem('store-handle') as HTMLInputElement;
       handleInput.setCustomValidity(
-        'Enter the handle from your store\'s myshopify.com address, e.g. my-store (lowercase letters, numbers and hyphens).'
+        'Enter the handle from your store\'s myshopify.com address, e.g. my-store (lowercase ' +
+        'letters, numbers and hyphens).'
       );
       handleInput.reportValidity();
       return;

@@ -16,7 +16,8 @@ class SearchInput extends HTMLElement {
     disabled: 'true' | 'false';
 
     /**
-     * The current search term from session state, mirrored into the input (e.g. cleared on store switch).
+     * The current search term from session state, mirrored into the input (e.g. cleared on store
+     * switch).
      */
     search?: string;
   };

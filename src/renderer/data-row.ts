@@ -2,7 +2,11 @@ import { appendDateTime } from './append-date-time';
 import { appendHighlighted } from './append-highlighted';
 import type { ShopifyTheme } from './shopify-theme';
 
-export function dataRow(theme: ShopifyTheme, storeHandle: string, needle: string): HTMLTableRowElement {
+export function dataRow(
+  theme: ShopifyTheme,
+  storeHandle: string,
+  needle: string
+) {
   const tr = document.createElement('tr');
 
   const name = document.createElement('td');

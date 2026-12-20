@@ -58,7 +58,8 @@ class HelpPage extends HTMLElement {
     // so the name is set directly, matching the visible heading for the current mode.
     this.setAttribute('role', 'dialog');
     this.setAttribute('aria-modal', 'true');
-    this.setAttribute('aria-label', this.dataset.mode === 'help' ? 'How to set up Shopify Themes' : 'Welcome to Shopify Themes');
+    this.setAttribute('aria-label', this.dataset.mode ===
+      'help' ? 'How to set up Shopify Themes' : 'Welcome to Shopify Themes');
     this.setAttribute('aria-hidden', this.dataset.show === 'true' ? 'false' : 'true');
   }
 }
