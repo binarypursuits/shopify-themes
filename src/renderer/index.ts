@@ -4,6 +4,7 @@ import { skeletonRows } from './skeleton-rows';
 import { filteredRows } from './filtered-rows';
 import * as DOMHelper from '../dom-helper';
 import type { ShopifyTheme } from './shopify-theme';
+import { NO_HOST_PERMISSION } from '../host-permission';
 
 function renderThemeState(theme: 'light' | 'dark', canRefresh: boolean) {
   document.documentElement.dataset.theme = theme;
@@ -56,20 +57,57 @@ function renderStoreHandleForm(showStoreForm: boolean) {
   }
 }
 
+/**
+ * The alert renderAlert() last put in #alert. Tracked so that alert can be cleared once its
+ * condition ends (e.g. the sign-in warning after a successful retry) without removing a save toast
+ * that main.ts showed in the same container.
+ */
+let stateAlert: HTMLElement | null = null;
+
+/**
+ * Removes the alert renderAlert() put up, if it is still showing. Does nothing when something else
+ * (a save toast) has replaced it since, or when the user already closed it.
+ */
+function clearStateAlert() {
+  if (stateAlert?.isConnected) {
+    stateAlert.remove();
+  }
+
+  stateAlert = null;
+}
+
 function renderAlert(alert: HTMLElementTagNameMap['alert-message']) {
   // Clear leftover skeleton/stale rows and the empty-state message so only the alert shows.
   const rowsEl = DOMHelper.getRowsContainer();
   rowsEl.replaceChildren();
 
-  // Clear leftover alerts
+  // render() runs on every state change, so the same alert is requested again and again while it
+  // stays relevant. #alert is a live region: swapping in a fresh copy would make screen readers
+  // announce it again on each unrelated change (opening the dropdown, typing, paging). Keep the
+  // copy already showing instead.
   const alertEl = DOMHelper.getAlertContainer();
-  alertEl.innerHTML = '';
-  alertEl.appendChild(alert);
+  const current = alertEl.firstElementChild;
+  if (current instanceof HTMLElement && isSameAlert(current, alert)) {
+    stateAlert = current;
+  } else {
+    alertEl.replaceChildren(alert);
+    stateAlert = alert;
+  }
 
   // Zero the pagination too, or it keeps showing the previous load's count and pages.
   const paginationEl = DOMHelper.getPaginationControls();
   paginationEl.dataset.totalRows = '0';
   paginationEl.dataset.currentIndex = '0';
+}
+
+/**
+ * True when `current` is an alert-message showing the same content `next` would. 
+ */
+function isSameAlert(current: HTMLElement, next: HTMLElementTagNameMap['alert-message']) {
+  return current.localName === 'alert-message'
+    && current.dataset.type === next.dataset.type
+    && current.dataset.title === next.dataset.title
+    && current.dataset.message === next.dataset.message;
 }
 
 function renderEmptyContainer(storeHandles: string[], session: SessionState) {
@@ -83,11 +121,26 @@ function renderEmptyContainer(storeHandles: string[], session: SessionState) {
     alertEl.dataset.type = 'info';
     alertEl.dataset.title = 'Add a Shopify store handle above to begin viewing your store themes.';
     alertEl.dataset.closable = 'true';
-    alertEl.dataset.fadeTime = '0';
     alertEl.dataset.message = 'Make sure you have an active session of your store\'s ' +
       'administration dashboard open in another tab on the same browser.';
 
-    alertEl.setAttribute('aria-hidden', 'false');
+    renderAlert(alertEl);
+    emptyEl.hidden = true;
+
+    return;
+  }
+
+  // Firefox and Safari let users decline or revoke access to Shopify admin. The button is handled
+  // in main.ts (data-action), since requesting a permission needs the click's user gesture.
+  if (session.active_store && !session.loading && session.error_message === NO_HOST_PERMISSION) {
+    const alertEl = document.createElement('alert-message');
+    alertEl.dataset.type = 'warning';
+    alertEl.dataset.title = 'The extension needs access to Shopify admin.';
+    alertEl.dataset.closable = 'true';
+    alertEl.dataset.message = 'Your browser hasn\'t allowed this extension to read '
+      + 'admin.shopify.com, so it can\'t list your themes. '
+      + '<button type="button" class="grant-access" data-action="grant-host-permission">'
+      + 'Allow access</button>';
     renderAlert(alertEl);
     emptyEl.hidden = true;
 
@@ -97,19 +150,21 @@ function renderEmptyContainer(storeHandles: string[], session: SessionState) {
   // Covers both NOT_SIGNED_IN and NOT_SIGNED_IN_OR_ENDPOINT_GONE from the background worker.
   if (session.active_store &&
     !session.loading && session.error_message.startsWith('NOT_SIGNED_IN')) {
-    const message = `Please <a href="https://${session.active_store}.myshopify.com/admin" target="_blank" class="login-link">login</a> into Shopify and retry.</p>`;
+    const message = `Please <a href="https://${session.active_store}.myshopify.com/admin" target="_blank" class="login-link">login</a> into Shopify and retry.`;
     const alertEl = document.createElement('alert-message');
     alertEl.dataset.type = 'warning';
     alertEl.dataset.title = 'There is no active session for your Shopify store.';
     alertEl.dataset.closable = 'true';
-    alertEl.dataset.fadeTime = '0';
     alertEl.dataset.message = message;
-    alertEl.setAttribute('aria-hidden', 'false');
     renderAlert(alertEl);
     emptyEl.hidden = true;
 
     return;
   }
+
+  // None of the alert conditions above hold any more (signed in, access granted, a store added,
+  // or a load in progress), so take down whichever of those alerts is still showing.
+  clearStateAlert();
 
   const strong = document.createElement('strong');
   strong.textContent = 'No preview themes.';
@@ -126,7 +181,6 @@ function renderPaginationControls(rowCount: number, currentIndex: number, perPag
 function renderTableRows(
   themes: ShopifyTheme[],
   perPage: number,
-  currentIndex: number,
   activeStore: string,
   loading: boolean,
   search: string
@@ -188,7 +242,7 @@ export function render(settingsState: SettingsState, sessionState: SessionState)
     filteredThemes = filteredThemes.slice(start, end);
   }
 
-  renderTableRows(filteredThemes, sessionState.per_page, sessionState.current_index,
-    sessionState.active_store, sessionState.loading, sessionState.search);
+  renderTableRows(filteredThemes, sessionState.per_page, sessionState.active_store,
+    sessionState.loading, sessionState.search);
   renderSearchInput(sessionState.search, filteredThemes.length);
 }

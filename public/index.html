@@ -35,12 +35,10 @@
         </table>
         <p id="empty" hidden></p>
       </div>
-      <div id="alert"></div>
+      <div id="alert" aria-live="polite"></div>
       <pagination-controls data-current-index="0" data-total-rows="0" data-per-page="10"></pagination-controls>
     </div>
-    <!-- role, aria-modal, aria-label and aria-hidden are set by the component from data-show/data-mode -->
     <help-page data-show="false" data-mode="welcome"></help-page>
-    <toast-stack></toast-stack>
     <script src="./main.js"></script>
   </body>
 </html>

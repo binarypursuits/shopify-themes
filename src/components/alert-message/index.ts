@@ -16,6 +16,7 @@ class AlertMessage extends HTMLElement {
 
   private listenersInitialized = false;
   private onCloseClickBound = this.onCloseClick.bind(this);
+  private removeBound = this.remove.bind(this);
 
   public connectedCallback() {
     this.initializeShadowRoot();
@@ -40,16 +41,22 @@ class AlertMessage extends HTMLElement {
   }
 
   private onCloseClick(_event: Event) {
-    const event = new CustomEvent<null>('close-alert', {
-      bubbles: true,
-      composed: true
-    });
-
-    this.dispatchEvent(event);
+    this.remove();
   }
 
   private render() {
     const shadowRoot = this.initializeShadowRoot();
+
+    // Errors and warnings get role="alert" so screen readers announce them immediately. Info and
+    // success get no role: the #alert container is an aria-live="polite" region and announces them
+    // at the next pause. A second live role on them would nest live regions and double-announce.
+    const isUrgent = this.dataset.type === 'error' || this.dataset.type === 'warning';
+    if (isUrgent) {
+      this.setAttribute('role', 'alert');
+    } else {
+      this.removeAttribute('role');
+    }
+
     if (!this.listenersInitialized) {
       const closeEl = shadowRoot.querySelector('.close');
       closeEl?.addEventListener('click', this.onCloseClickBound);
@@ -69,14 +76,15 @@ class AlertMessage extends HTMLElement {
     }
 
     messageEl.innerHTML = this.dataset.message;
+
+    if (this.dataset.fadeTime) {
+      const time = parseInt(this.dataset.fadeTime, 10);
+      setTimeout(this.removeBound, time);
+    }
   }
 }
 
 declare global {
-  interface GlobalEventHandlersEventMap {
-    'close-alert': CustomEvent<null>;
-  }
-
   interface HTMLElementTagNameMap {
     'alert-message': AlertMessage;
   }

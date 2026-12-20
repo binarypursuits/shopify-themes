@@ -12,6 +12,7 @@ import './components/help-page';
 import { render } from './renderer';
 import { normalizeCustomDomain } from './custom-domain';
 import * as DOMHelper from './dom-helper';
+import { requestAdminHostPermission } from './host-permission';
 
 export interface SettingsState {
   intro_screen: boolean;
@@ -103,6 +104,10 @@ async function initPopup() {
   session.watch('active_store', onActiveStoreChanged);
 }
 
+/**
+ * Explicitly set handler for when the active store changes which initiates the theme fetch promise
+ * via a utility method for the handler.
+ */
 function onActiveStoreChanged(newStore: string) {
   getStoreThemes(newStore)
     .catch(console.warn);
@@ -225,7 +230,7 @@ async function updateStoreHandles(
 function describeSaveError(err: unknown): string {
   const text = err instanceof Error ? err.message : String(err);
   if (/QUOTA_BYTES|MAX_WRITE_OPERATIONS/i.test(text)) {
-    return 'Chrome\'s synced storage is full or busy. Remove a store or wait a minute, then try'
+    return 'Chrome\'s synced storage is full or busy. Remove a store or wait a minute, then try '
       + 'again.';
   }
 
@@ -233,8 +238,9 @@ function describeSaveError(err: unknown): string {
 }
 
 async function saveStoreHandle(newHandle: string, customDomain?: string, oldHandle?: string) {
+  let verb;
   try {
-    await updateStoreHandles(newHandle, customDomain, oldHandle);
+    verb = await updateStoreHandles(newHandle, customDomain, oldHandle);
   } catch (error) {
     console.warn(error);
     // The form stays open with what the user entered (it only resets when it closes), so the error
@@ -247,7 +253,6 @@ async function saveStoreHandle(newHandle: string, customDomain?: string, oldHand
     alertEl.dataset.closable = 'true';
     alertEl.dataset.fadeTime = '5000';
     alertEl.dataset.message = message;
-    alertEl.setAttribute('aria-hidden', 'false');
     DOMHelper.renderAlert(alertEl);
 
     return;
@@ -258,8 +263,7 @@ async function saveStoreHandle(newHandle: string, customDomain?: string, oldHand
   alertEl.dataset.title = 'Success';
   alertEl.dataset.closable = 'true';
   alertEl.dataset.fadeTime = '5000';
-  alertEl.dataset.message = `You have successfully added ${newHandle}.`;
-  alertEl.setAttribute('aria-hidden', 'false');
+  alertEl.dataset.message = `You have successfully ${verb} ${newHandle}.`;
 
   DOMHelper.renderAlert(alertEl);
 }
@@ -465,8 +469,32 @@ async function clearActiveStore(extra: Partial<SessionState> = {}) {
  * combo_open is left alone: the component moves focus to its input, which opens the list
  * so another store can be picked.
  */
-function onClearActiveStore(_event: GlobalEventHandlersEventMap['clear-active-store']) {
+function onClearActiveStore(_event: Event) {
   clearActiveStore()
+    .catch(console.warn);
+}
+
+/**
+ * "Allow access" button in the missing-permission alert. The alert's markup lives in its shadow
+ * root, so the button is found through the event's composed path rather than event.target.
+ *
+ * The permission request runs first, synchronously, while the click still counts as a user
+ * gesture. Firefox may close the popup while its permission prompt is open: the grant still sticks,
+ * and initPopup() fetches the active store again the next time the popup opens.
+ */
+function onGrantHostPermissionClick(event: MouseEvent) {
+  const isGrantButton = event.composedPath()
+    .some((el) => el instanceof HTMLElement && el.dataset.action === 'grant-host-permission');
+  if (!isGrantButton) {
+    return;
+  }
+
+  requestAdminHostPermission()
+    .then(async (granted) => {
+      if (granted) {
+        await getStoreThemes(await session.get('active_store'));
+      }
+    })
     .catch(console.warn);
 }
 
@@ -491,6 +519,7 @@ function onDOMContentLoaded() {
   document.addEventListener('preview-theme-action', onPreviewThemeAction as EventListener);
   document.addEventListener('help-page-close', onHelpPageClose);
   document.addEventListener('help-page-open', onHelpPageOpen);
+  document.addEventListener('click', onGrantHostPermissionClick);
 }
 
 addEventListener('DOMContentLoaded', onDOMContentLoaded);

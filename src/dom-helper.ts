@@ -105,6 +105,14 @@ export function renderAlert(alert: HTMLElementTagNameMap['alert-message']) {
   paginationEl.dataset.currentIndex = '0';
 }
 
+export function renderFormAlert(alert: HTMLElementTagNameMap['alert-message']) {
+  const formEl = getStoreHandleForm();
+  formEl.innerHTML = '';
+
+  alert.setAttribute('slot', 'alert');
+  formEl.appendChild(alert);
+}
+
 /**
  * Removes the active alert being displayed. Requires no identifier because there is only one alert
  * in the DOM at a time.

@@ -1,5 +1,6 @@
 import type { ShopifyTheme } from './renderer/shopify-theme';
 import { isValidStoreHandle } from './store-handle';
+import { hasAdminHostPermission, NO_HOST_PERMISSION } from './host-permission';
 
 /** Shape of a theme as returned by Shopify's admin themes.json endpoint (fields we use). */
 interface ShopifyThemeResponse {
@@ -31,6 +32,11 @@ async function listPreviewThemes(rawHandle: string): Promise<ShopifyTheme[]> {
   const handle = rawHandle.trim().toLowerCase();
   if (!isValidStoreHandle(handle)) {
     throw new Error('INVALID_HANDLE');
+  }
+
+  // Checked first so a declined or revoked grant isn't reported as a signed-out session.
+  if (!(await hasAdminHostPermission())) {
+    throw new Error(NO_HOST_PERMISSION);
   }
 
   let res: Response;
