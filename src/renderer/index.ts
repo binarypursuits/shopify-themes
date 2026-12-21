@@ -1,4 +1,4 @@
-import { type SessionState, type SettingsState } from '../main';
+import { type SessionState, type SettingsState } from '../data-store';
 import { dataRow } from './data-row';
 import { skeletonRows } from './skeleton-rows';
 import { filteredRows } from './filtered-rows';

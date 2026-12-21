@@ -1,4 +1,4 @@
-import { normalizeCustomDomain } from '../../custom-domain';
+import { normalizeCustomDomain } from '../../data-store/custom-domain';
 import { normalizeStoreHandle } from '../../store-handle';
 import styles from './index.css';
 import html from './index.html';
