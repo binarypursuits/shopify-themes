@@ -29,9 +29,6 @@ class PaginationControls extends HTMLElement {
   private onPaginationLastClickBound = this.onPaginationLastClick.bind(this);
   private onPerPageChangeBound = this.onPerPageChange.bind(this);
 
-
-  private onRemoveClickBound = this.onRemoveClick.bind(this);
-
   public connectedCallback() {
     this.initializeShadowRoot();
     this.render();
@@ -54,14 +51,6 @@ class PaginationControls extends HTMLElement {
     const shadowRoot = this.attachShadow({ mode: 'open' });
     shadowRoot.innerHTML = `<style>${styles}</style>${html}`;
     return shadowRoot;
-  }
-
-  private onEditClick(event: Event) {
-    console.log('onEditClick: ', event);
-  }
-
-  private onRemoveClick(event: Event) {
-    console.log('onRemoveClick: ', event);
   }
 
   private onPaginationFirstClick(_event: Event) {
@@ -108,7 +97,6 @@ class PaginationControls extends HTMLElement {
   }
 
   private render() {
-    console.log('render');
     const shadowRoot = this.initializeShadowRoot();
     if (!this.listenersInitialized) {
       const firstEl = shadowRoot.querySelector('#first') as HTMLButtonElement;

@@ -1,4 +1,4 @@
-import type { SessionState } from '../main';
+import type { SessionState } from '../data-store';
 
 export function filteredRows(session: SessionState) {
   const needle = session.search.trim().toLowerCase();

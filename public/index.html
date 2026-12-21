@@ -33,19 +33,12 @@
           </thead>
           <tbody id="rows"></tbody>
         </table>
-        <p class="tt-empty" id="empty" hidden></p>
+        <p id="empty" hidden></p>
       </div>
-      <alert-message id="no-stores-alert" data-show="false" aria-hidden="true" role="alert">
-        <p><strong>Please add a Shopify store handle below to begin viewing your store themes.</strong> Make sure you have an active session of your store's administration dashboard open in a tab on the same browser.</p>
-      </alert-message>
-      <alert-message id="no-auth-alert" data-show="false" aria-hidden="true" role="alert">
-        <p><strong>There is no active session for your Shopify store.</strong> Please <a target="_blank" class="login-link">login</a> into Shopify and retry.</p>
-      </alert-message>
+      <div id="alert" aria-live="polite"></div>
       <pagination-controls data-current-index="0" data-total-rows="0" data-per-page="10"></pagination-controls>
     </div>
-    <!-- role, aria-modal, aria-label and aria-hidden are set by the component from data-show/data-mode -->
     <help-page data-show="false" data-mode="welcome"></help-page>
-    <toast-stack></toast-stack>
     <script src="./main.js"></script>
   </body>
 </html>
