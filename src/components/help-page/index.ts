@@ -59,7 +59,9 @@ class HelpPage extends HTMLElement {
     this.setAttribute('role', 'dialog');
     this.setAttribute('aria-modal', 'true');
     this.setAttribute('aria-label', this.dataset.mode ===
-      'help' ? 'How to set up Shopify Themes' : 'Welcome to Shopify Themes');
+      'help' ?
+      'How to set up Binary Pursuits Shopify Preview Theme Viewer' :
+      'Welcome to Binary Pursuits Shopify Preview Theme Viewer');
     this.setAttribute('aria-hidden', this.dataset.show === 'true' ? 'false' : 'true');
   }
 }

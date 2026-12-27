@@ -4,7 +4,7 @@
   "manifest_version": 3,
   "action": {
       "default_popup": "index.html",
-      "default_title": "Open Shopify Preview Theme viewer by Binary Pursuits"
+      "default_title": "Open Binary Pursuits Shopify Preview Theme Viewer"
   },
   "icons": {
     "16": "icon16.png",

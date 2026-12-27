@@ -1,4 +1,4 @@
-# Shopify Themes
+# Binary Pursuits Shopify Preview Theme Viewer
 
 A browser extension that gives Shopify developers quick access to the unpublished (preview) themes of every store they work on. Pick a store and you see its preview themes. Each one can be opened in a new tab, the current tab or an incognito window, or its preview link can be copied.
 
