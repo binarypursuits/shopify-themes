@@ -50,29 +50,43 @@ function renderStoreSelectInput(comboOpen: boolean, storeHandles: string[], acti
 
 /**
  * Also before the early returns: the form must open and close whatever else is on screen (e.g.
- * editing a mistyped handle while the sign-in alert shows, or cancelling with no stores).
+ * editing a mistyped handle while the sign-in alert shows, or cancelling with no stores). When
+ * `editingStore` is set, the form opens filled in with that store's handle and saved domain.
  */
-function renderStoreHandleForm(showStoreForm: boolean) {
+function renderStoreHandleForm(
+  showStoreForm: boolean,
+  editingStore: string,
+  domainMappings: Record<string, string>,
+) {
   const form = DOMHelper.getStoreHandleForm();
   if (showStoreForm) {
+    // Filled in before data-show flips, so the form opens already showing the store being edited.
+    // The form ignores rewrites with an unchanged value, so this doesn't disturb typing.
+    form.dataset.storeHandle = editingStore;
+    form.dataset.storeDomain = editingStore ? (domainMappings[editingStore] ?? '') : '';
     form.dataset.show = 'true';
   } else {
     form.dataset.storeHandle = '';
     form.dataset.storeDomain = '';
     form.dataset.show = 'false';
+    // A save error shown in the form belongs to that attempt only
+    removeFormError(form);
   }
 }
 
 /**
  * The alert renderAlert() last put in #alert. Tracked so that alert can be cleared once its
- * condition ends (e.g. the sign-in warning after a successful retry) without removing a save toast
- * that main.ts showed in the same container.
+ * condition ends (e.g. the sign-in warning after a successful retry) without removing a toast that
+ * showToast() put in the same container.
  */
 let stateAlert: HTMLElement | null = null;
 
+/** The toast showToast() last put in #alert, so the next toast replaces it. */
+let toast: HTMLElement | null = null;
+
 /**
- * Removes the alert renderAlert() put up, if it is still showing. Does nothing when something else
- * (a save toast) has replaced it since, or when the user already closed it.
+ * Removes the alert renderAlert() put up, if it is still showing. Does nothing when the user
+ * already closed it.
  */
 function clearStateAlert() {
   if (stateAlert?.isConnected) {
@@ -94,12 +108,15 @@ function renderAlert(alert: HTMLElementTagNameMap['alert-message']) {
   // stays relevant. #alert is a live region: swapping in a fresh copy would make screen readers
   // announce it again on each unrelated change (opening the dropdown, typing, paging). Keep the
   // copy already showing instead.
-  const alertEl = DOMHelper.getAlertContainer();
-  const current = alertEl.firstElementChild;
-  if (current instanceof HTMLElement && isSameAlert(current, alert)) {
-    stateAlert = current;
+  // Only the previous state alert is swapped out: a toast in the same container stays.
+  const current = stateAlert?.isConnected ? stateAlert : null;
+  if (current && isSameAlert(current, alert)) {
+    // Keep the copy already showing
+  } else if (current) {
+    current.replaceWith(alert);
+    stateAlert = alert;
   } else {
-    alertEl.replaceChildren(alert);
+    DOMHelper.getAlertContainer().prepend(alert);
     stateAlert = alert;
   }
 
@@ -110,7 +127,54 @@ function renderAlert(alert: HTMLElementTagNameMap['alert-message']) {
 }
 
 /**
- * True when `current` is an alert-message showing the same content `next` would. 
+ * Shows a short-lived notification (e.g. "store saved") under any state alert. Unlike state
+ * alerts, it leaves the theme table and pagination alone and fades out after five seconds.
+ */
+export function showToast(type: 'success' | 'info', title: string, message: string) {
+  const alertEl = document.createElement('alert-message');
+  alertEl.dataset.type = type;
+  alertEl.dataset.title = title;
+  alertEl.dataset.message = message;
+  alertEl.dataset.closable = 'true';
+  alertEl.dataset.fadeTime = '5000';
+
+  if (toast?.isConnected) {
+    toast.replaceWith(alertEl);
+  } else {
+    DOMHelper.getAlertContainer().append(alertEl);
+  }
+
+  toast = alertEl;
+}
+
+/**
+ * Shows why saving failed inside the open store form, where the user is looking, so they can fix
+ * it and retry without retyping. Removed when the form closes.
+ */
+export function showFormError(message: string) {
+  const form = DOMHelper.getStoreHandleForm();
+  removeFormError(form);
+
+  const alertEl = document.createElement('alert-message');
+  alertEl.slot = 'alert';
+  alertEl.dataset.type = 'error';
+  alertEl.dataset.title = 'Unable to save the store.';
+  alertEl.dataset.message = message;
+  alertEl.dataset.closable = 'true';
+  form.append(alertEl);
+}
+
+/**
+ * Removes a save error showFormError() put in the form, if there is one.
+ */
+function removeFormError(form: HTMLElement) {
+  for (const el of form.querySelectorAll(':scope > [slot="alert"]')) {
+    el.remove();
+  }
+}
+
+/**
+ * True when `current` is an alert-message showing the same content `next` would.
  */
 function isSameAlert(current: HTMLElement, next: HTMLElementTagNameMap['alert-message']) {
   return current.localName === 'alert-message'
@@ -327,7 +391,8 @@ export function render(settingsState: SettingsState, sessionState: SessionState)
   let filteredThemes = filteredRows(sessionState);
   renderStoreSelectInput(sessionState.combo_open, settingsState.store_handles,
     sessionState.active_store);
-  renderStoreHandleForm(sessionState.show_store_form);
+  renderStoreHandleForm(sessionState.show_store_form, sessionState.editing_store,
+    settingsState.domain_mappings);
   renderEmptyContainer(settingsState.store_handles, sessionState, filteredThemes.length);
   renderPaginationControls(filteredThemes.length, sessionState.current_index,
     sessionState.per_page);

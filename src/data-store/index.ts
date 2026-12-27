@@ -1,5 +1,4 @@
 import { createStore } from './store';
-import * as DOMHelper from '../dom-helper';
 import { normalizeCustomDomain } from './custom-domain';
 
 export const settings = createStore<SettingsState>({
@@ -18,6 +17,8 @@ export const session = createStore<SessionState>({
   defaults: {
     active_store: '',
     show_store_form: false,
+    // Handle of the store the form is editing; '' when the form adds a new store
+    editing_store: '',
     show_help_page: false,
     // false: nothing is loading until a store is active (session storage starts empty after a
     // browser restart, so true here left skeleton rows up forever).
@@ -134,7 +135,7 @@ export async function updateStoreHandles(
     await session.set({ active_store: newHandle });
   }
 
-  await session.set({ show_store_form: false });
+  await session.set({ show_store_form: false, editing_store: '' });
 
   if (isRename) {
     return 'renamed';
@@ -156,39 +157,27 @@ function describeSaveError(err: unknown): string {
   return 'Something went wrong, please try again in a bit.';
 }
 
+/** Outcome of saving a store from the form, for the popup to report to the user. */
+export type SaveStoreResult =
+  | { ok: true; verb: 'added' | 'renamed' | 'updated'; handle: string }
+  | { ok: false; message: string };
+
 /**
- * Save a new Shopify store handles.
+ * Saves a store from the add/edit form and reports how it went. Nothing is shown here: the popup
+ * turns the result into a success toast or an error inside the form.
  */
 export async function saveStoreHandle(
-  newHandle: string, customDomain?: string, oldHandle?: string) {
-  let verb;
+  newHandle: string,
+  customDomain?: string,
+  oldHandle?: string,
+): Promise<SaveStoreResult> {
   try {
-    verb = await updateStoreHandles(newHandle, customDomain, oldHandle);
+    const verb = await updateStoreHandles(newHandle, customDomain, oldHandle);
+    return { ok: true, verb, handle: newHandle };
   } catch (error) {
     console.warn(error);
-    // The form stays open with what the user entered (it only resets when it closes), so the error
-    // is visible there too and they can retry without retyping. TODO: Figure out how to handle this
-    // as for the customer to see the alert in current state the modal needs to be closed
-    const message = describeSaveError(error);
-    const alertEl = document.createElement('alert-message');
-    alertEl.dataset.type = 'error';
-    alertEl.dataset.title = 'Oops, looks like there was an error!';
-    alertEl.dataset.closable = 'true';
-    alertEl.dataset.fadeTime = '5000';
-    alertEl.dataset.message = message;
-    DOMHelper.renderAlert(alertEl);
-
-    return;
+    return { ok: false, message: describeSaveError(error) };
   }
-
-  const alertEl = document.createElement('alert-message');
-  alertEl.dataset.type = 'success';
-  alertEl.dataset.title = 'Success';
-  alertEl.dataset.closable = 'true';
-  alertEl.dataset.fadeTime = '5000';
-  alertEl.dataset.message = `You have successfully ${verb} ${newHandle}.`;
-
-  DOMHelper.renderAlert(alertEl);
 }
 
 export async function showStoreThemes(handle: string) {
@@ -274,20 +263,11 @@ export async function executePreviewThemeAction(
 }
 
 /**
- * Apply DOM updates to the <strong-handle-form> element to show and fill out fields to store
- * selected to edit.
+ * Opens the store form to edit `handle`. The renderer fills in the handle and its saved domain
+ * from state, so the edit survives the popup closing and reopening.
  */
 export async function editStoreHandle(handle: string) {
-  const state = await settings.getAll();
-  const form = DOMHelper.getStoreHandleForm();
-
-  form.dataset.storeHandle = handle;
-
-  if (state.domain_mappings[handle]) {
-    form.dataset.storeDomain = state.domain_mappings[handle];
-  }
-
-  await session.set({ combo_open: false, show_store_form: true });
+  await session.set({ combo_open: false, editing_store: handle, show_store_form: true });
 }
 
 export async function removeStoreHandle(handle: string) {

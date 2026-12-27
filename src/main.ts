@@ -1,5 +1,5 @@
 import './components';
-import { render } from './renderer';
+import { render, showFormError, showToast } from './renderer';
 import * as DS from './data-store';
 import * as DOMHelper from './dom-helper';
 import { requestAdminHostPermission } from './host-permission';
@@ -65,20 +65,32 @@ function onThemeRefreshClick(_event: Event) {
   DS.session.get('active_store').then(DS.getStoreThemes).catch(console.warn);
 }
 
+/**
+ * Saves the store submitted by the add/edit form. Success is confirmed with a toast; a failure is
+ * shown inside the form, which stays open with what the user typed so they can retry.
+ */
 function onAddStoreHandle(event: GlobalEventHandlersEventMap['add-store-handle']) {
   DS.saveStoreHandle(event.detail.handle, event.detail.domain, event.detail.old_handle)
+    .then((result) => {
+      if (result.ok) {
+        showToast('success', 'Success', `You have successfully ${result.verb} ${result.handle}.`);
+      } else {
+        showFormError(result.message);
+      }
+    })
     .catch(console.error);
 }
 
 function onShowStoreHandleForm(_event: Event) {
   DS.session
-    .set({ combo_open: false, show_store_form: true })
+    // "Add Store": an empty form, whatever store was edited last
+    .set({ combo_open: false, editing_store: '', show_store_form: true })
     .catch(console.warn);
 }
 
 function onCloseStoreHandleForm(_event: Event) {
   DS.session
-    .set({ show_store_form: false })
+    .set({ show_store_form: false, editing_store: '' })
     .catch(console.warn);
 }
 

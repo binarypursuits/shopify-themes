@@ -8,7 +8,9 @@ import { beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromeMock, resetChromeMock } from './helpers/chrome-mock.ts';
 import {
+  editStoreHandle,
   getStoreThemes,
+  saveStoreHandle,
   session,
   settings,
   updateStoreHandles,
@@ -23,7 +25,7 @@ async function seed(
   activeStore = '',
 ) {
   await settings.set({ store_handles: storeHandles, domain_mappings: domainMappings });
-  await session.set({ active_store: activeStore, show_store_form: true });
+  await session.set({ active_store: activeStore, show_store_form: true, editing_store: '' });
 }
 
 describe('updateStoreHandles', () => {
@@ -40,6 +42,16 @@ describe('updateStoreHandles', () => {
     assert.deepEqual(await settings.get('store_handles'), ['first', 'second']);
     assert.equal(await session.get('active_store'), 'second');
     assert.equal(await session.get('show_store_form'), false);
+  });
+
+  it('leaves edit mode when the edited store is saved', async () => {
+    await seed(['shop'], {}, 'shop');
+    await session.set({ editing_store: 'shop' });
+
+    await updateStoreHandles('shop', undefined, 'shop');
+
+    assert.equal(await session.get('show_store_form'), false);
+    assert.equal(await session.get('editing_store'), '');
   });
 
   it('saves the custom domain of a new store', async () => {
@@ -129,5 +141,61 @@ describe('getStoreThemes', () => {
     assert.equal(sent, 0);
     assert.equal(await session.get('loading'), false);
     assert.equal(await session.get('error_message'), '');
+  });
+});
+
+describe('saveStoreHandle', () => {
+  beforeEach(() => {
+    resetChromeMock();
+  });
+
+  it('reports what was saved for the success message', async () => {
+    await seed(['old'], {}, 'old');
+
+    assert.deepEqual(await saveStoreHandle('first'), { ok: true, verb: 'added', handle: 'first' });
+    assert.deepEqual(
+      await saveStoreHandle('new', undefined, 'old'),
+      { ok: true, verb: 'renamed', handle: 'new' },
+    );
+  });
+
+  it('turns a full or busy synced storage into a message the user can act on', async (t) => {
+    await seed([]);
+    // Restored automatically when the test ends
+    t.mock.method(chromeMock().storage.sync, 'set',
+      () => Promise.reject(new Error('QUOTA_BYTES_PER_ITEM quota exceeded')));
+
+    const result = await saveStoreHandle('shop');
+
+    assert.ok(!result.ok);
+    assert.match(result.message, /synced storage is full or busy/);
+    // Nothing was saved, and the form stays open with what the user typed
+    assert.equal(await session.get('show_store_form'), true);
+  });
+
+  it('reports any other failure with a generic retry message', async (t) => {
+    await seed([]);
+    t.mock.method(chromeMock().storage.sync, 'set', () => Promise.reject(new Error('boom')));
+
+    assert.deepEqual(await saveStoreHandle('shop'), {
+      ok: false,
+      message: 'Something went wrong, please try again in a bit.',
+    });
+  });
+});
+
+describe('editStoreHandle', () => {
+  beforeEach(() => {
+    resetChromeMock();
+  });
+
+  it('opens the form in edit mode for the store, closing the store list', async () => {
+    await session.set({ combo_open: true, show_store_form: false, editing_store: '' });
+
+    await editStoreHandle('shop');
+
+    assert.equal(await session.get('editing_store'), 'shop');
+    assert.equal(await session.get('show_store_form'), true);
+    assert.equal(await session.get('combo_open'), false);
   });
 });

@@ -1,6 +1,6 @@
 {
   "name": "Shopify Preview Theme viewer by Binary Pursuits",
-  "description": "Interface for Shopify users to have quick access to a store's preview themes to view, share or test.",
+  "description": "Interface for Shopify users to have quick access to a store's preview themes to view, share or test. This application or developer are not affiliated with Shopify.",
   "manifest_version": 3,
   "action": {
       "default_popup": "index.html",
