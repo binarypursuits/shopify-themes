@@ -11,7 +11,7 @@ export default defineConfig([
 
   // Extension source: TypeScript with type-aware linting
   {
-    files: ["src/**/*.ts", "types/**/*.ts"],
+    files: ["src/**/*.ts", "types/**/*.ts", "tests/**/*.ts"],
     extends: [
       js.configs.recommended,
       tseslint.configs.strictTypeChecked,
@@ -35,6 +35,11 @@ export default defineConfig([
       "@stylistic/indent": ["error", 2, { MemberExpression: 1 }],
       "@stylistic/quotes": ["error", "single", { avoidEscape: true }],
       "@stylistic/comma-dangle": "off",
+      // 100 characters per line; URLs and regex literals can't be wrapped, so they are exempt.
+      "@stylistic/max-len": [
+        "error",
+        { code: 100, tabWidth: 2, ignoreUrls: true, ignoreRegExpLiterals: true },
+      ],
       // Always follow an if statement (including its else chain) with a blank line,
       // unless it is the last statement in its block.
       "@stylistic/padding-line-between-statements": [
@@ -53,6 +58,25 @@ export default defineConfig([
       "@typescript-eslint/restrict-template-expressions": [
         "error",
         { allowNumber: true },
+      ],
+    },
+  },
+
+  // Tests run in Node (node:test) against the extension source, typed by tests/tsconfig.json
+  {
+    files: ["tests/**/*.ts"],
+    languageOptions: {
+      globals: globals.node,
+    },
+    rules: {
+      // describe() and it() return promises that the node:test runner awaits itself
+      "@typescript-eslint/no-floating-promises": [
+        "error",
+        {
+          allowForKnownSafeCalls: [
+            { from: "package", name: ["describe", "it", "test"], package: "node:test" },
+          ],
+        },
       ],
     },
   },

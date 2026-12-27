@@ -1,4 +1,4 @@
-import { normalizeCustomDomain } from '../../custom-domain';
+import { normalizeCustomDomain } from '../../data-store/custom-domain';
 import { normalizeStoreHandle } from '../../store-handle';
 import styles from './index.css';
 import html from './index.html';
@@ -10,9 +10,19 @@ class StoreHandleInput extends HTMLElement {
 
   declare readonly dataset: {
     /**
+     * Whether the form is currently submitting (waiting for a response from the background script).
+     */
+    loading: 'false' | 'true';
+    /**
      * Boolean value used to show the form content
      */
     show: 'false' | 'true';
+
+    /**
+     * The current state of the form submission, either success or error. This is used to show a
+     * success or error message after the form is submitted.
+     */
+    submitState: 'success' | 'error';
 
     /**
      * The store handle associated with a Shopify store
@@ -80,7 +90,8 @@ class StoreHandleInput extends HTMLElement {
     // Focus the handle field when the form opens. Only on the transition to shown, not on every
     // render, or focus would jump back here while the user is on the domain field or buttons.
     if (name === 'data-show' && newValue === 'true') {
-      const handleInput = this.initializeShadowRoot().querySelector('#store-handle') as HTMLInputElement;
+      const handleInput =
+        this.initializeShadowRoot().querySelector('#store-handle') as HTMLInputElement;
       handleInput.focus();
     }
   }
@@ -127,7 +138,8 @@ class StoreHandleInput extends HTMLElement {
     if (data.storeHandle === null) {
       const handleInput = form.elements.namedItem('store-handle') as HTMLInputElement;
       handleInput.setCustomValidity(
-        'Enter the handle from your store\'s myshopify.com address, e.g. my-store (lowercase letters, numbers and hyphens).'
+        'Enter the handle from your store\'s myshopify.com address, e.g. my-store (lowercase ' +
+        'letters, numbers and hyphens).'
       );
       handleInput.reportValidity();
       return;
@@ -226,16 +238,6 @@ class StoreHandleInput extends HTMLElement {
       this.setDomainShown(false);
     }
   }
-}
-
-export function getStoreHandleFormElement() {
-  const form = document.querySelector<StoreHandleInput>('store-handle-form');
-  if (!form) {
-    console.warn('No <store-handle-form> element found in the document.');
-    return;
-  }
-
-  return form;
 }
 
 function getString(formData: FormData, name: string): string {

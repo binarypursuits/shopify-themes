@@ -1,4 +1,6 @@
-/** Appends `text` to `parent`, wrapping the first match of `needle` in <mark>. */
+/**
+ * Appends `text` to `parent`, wrapping the first match of `needle` in <mark>.
+ */
 export function appendHighlighted(parent: HTMLElement, text: string, needle: string): void {
   const at = needle ? text.toLowerCase()
     .indexOf(needle) : -1;

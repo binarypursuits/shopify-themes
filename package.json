@@ -11,8 +11,9 @@
     "ios_saf >= 16"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tests",
     "build": "npm run typecheck && node build.mjs",
+    "test": "node --import ./tests/setup.ts --test \"tests/**/*.test.ts\"",
     "dev": "node build.mjs --watch",
     "npm-check": "npm-check -u",
     "lint": "eslint .",
@@ -26,7 +27,7 @@
     "@stylistic/eslint-plugin": "^6.0.1",
     "@stylistic/stylelint-config": "^5.0.0",
     "@types/chrome": "^0.3.7",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "autoprefixer": "^10.7.0",
     "cspell": "^10.5.2",
     "cssnano": "^7.1.9",

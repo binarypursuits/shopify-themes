@@ -4,7 +4,12 @@ import html from './index.html';
 
 class StoreSelectInput extends HTMLElement {
   public static get observedAttributes() {
-    return ['data-active-store', 'data-selected-store', 'data-store-handle-csv', 'data-select-open'];
+    return [
+      'data-active-store',
+      'data-selected-store',
+      'data-store-handle-csv',
+      'data-select-open'
+    ];
   }
 
   declare readonly dataset: {
@@ -123,7 +128,8 @@ class StoreSelectInput extends HTMLElement {
     }
 
     const rows = Array.from(shadowRoot.querySelectorAll<HTMLLIElement>('#store-list li'));
-    const buttons = rows.flatMap((row) => Array.from(row.querySelectorAll<HTMLButtonElement>('.store-action')));
+    const buttons =
+      rows.flatMap((row) => Array.from(row.querySelectorAll<HTMLButtonElement>('.store-action')));
 
     // From the input only Down does anything; the input is read-only, so other keys are left alone.
     if (active === input) {
@@ -148,8 +154,10 @@ class StoreSelectInput extends HTMLElement {
     }
 
     const row = rows.findIndex((li) => li.contains(active));
-    const column = Array.from(rows[row].querySelectorAll('.store-action')).indexOf(active as HTMLButtonElement);
-    const sameColumn = (r: number) => rows[r]?.querySelectorAll<HTMLButtonElement>('.store-action')[column];
+    const column =
+      Array.from(rows[row].querySelectorAll('.store-action')).indexOf(active as HTMLButtonElement);
+    const sameColumn =
+      (r: number) => rows[r]?.querySelectorAll<HTMLButtonElement>('.store-action')[column];
 
     let next: HTMLElement | null | undefined;
     switch (event.key) {
@@ -255,13 +263,15 @@ class StoreSelectInput extends HTMLElement {
     this.emitSelectOpenState(false);
   }
 
-  /** Stops a mouse press from taking focus off the input, so its blur cannot close the list mid-click. */
+  /** Stops a mouse press from taking focus off the input, so its blur cannot close the list
+   * mid-click. */
   private onKeepFocusMouseDown(event: MouseEvent) {
     event.preventDefault();
   }
 
   private emitSelectOpenState(open: boolean) {
-    // aria-expanded is updated by renderExpanded() once the new state comes back as data-select-open.
+    // aria-expanded is updated by renderExpanded() once the new state comes back as
+    // data-select-open.
     if ((this.dataset.selectOpen === 'true') === open) {
       return;
     }
@@ -288,7 +298,8 @@ class StoreSelectInput extends HTMLElement {
 
   private onStoreClick(event: Event) {
     const target = event.currentTarget as HTMLButtonElement;
-    // Picking a store closes the list; when chosen from the keyboard the focused button would vanish.
+    // Picking a store closes the list; when chosen from the keyboard the focused button would
+    // vanish.
     this.focusInput();
     this.emitShowStoreThemes(target.name);
   }
@@ -398,7 +409,7 @@ class StoreSelectInput extends HTMLElement {
     const storeInput = shadowRoot.querySelector('#store-input') as HTMLInputElement;
     // Set the property, not the attribute: once .value has been assigned, removing the attribute
     // no longer clears what the input shows.
-    storeInput.value = this.dataset.selectedStore || ''; // undefined before the first render sets it
+    storeInput.value = this.dataset.selectedStore || '';
 
     if (!this.dataset.storeHandleCsv) {
       showForm.classList.add('highlight');

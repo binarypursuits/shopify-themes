@@ -75,6 +75,28 @@
   animation: highlight-pulse 1.8s ease-in-out infinite;
 }
 
+/* Keep the plus orange even while hovered (the shared hover rule below would turn it --ink). */
+:host fieldset #show-store-handle-form.highlight,
+:host fieldset #show-store-handle-form.highlight:hover {
+  color: var(--focus);
+}
+
+/* The plus glows in step with the border. */
+:host fieldset #show-store-handle-form.highlight svg {
+  animation: highlight-icon-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes highlight-icon-pulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 1px color-mix(in srgb, var(--focus) 50%, transparent));
+  }
+
+  50% {
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--focus) 90%, transparent));
+  }
+}
+
 /* Soft glow that breathes outward from the border */
 @keyframes highlight-pulse {
   0%,
@@ -95,6 +117,11 @@
   :host fieldset #show-store-handle-form.highlight {
     animation: none;
     box-shadow: 0 0 6px 1px color-mix(in srgb, var(--focus) 50%, transparent);
+  }
+
+  :host fieldset #show-store-handle-form.highlight svg {
+    animation: none;
+    filter: drop-shadow(0 0 2px color-mix(in srgb, var(--focus) 70%, transparent));
   }
 }
 

@@ -13,7 +13,7 @@ class ExtensionActions extends HTMLElement {
     canRefresh: 'true' | 'false';
 
     /**
-     * Current theme style
+     * Represents the currently applied theme style
      */
     theme: 'dark' | 'light';
   };
@@ -42,12 +42,12 @@ class ExtensionActions extends HTMLElement {
 
     const shadowRoot = this.attachShadow({ mode: 'open' });
     shadowRoot.innerHTML = `<style>${styles}</style>${html}`;
+
     return shadowRoot;
   }
 
   private onThemeToggleClick(_event: Event) {
     const newTheme = this.dataset.theme === 'dark' ? 'light' : 'dark';
-
     const toggleEvent = new CustomEvent<ThemeToggleEventDetail>('theme-toggled', {
       bubbles: true,
       composed: true,
@@ -55,6 +55,7 @@ class ExtensionActions extends HTMLElement {
         theme: newTheme
       }
     });
+
     this.dispatchEvent(toggleEvent);
   }
 
@@ -77,7 +78,6 @@ class ExtensionActions extends HTMLElement {
   }
 
   private render() {
-    console.log('render');
     const shadowRoot = this.initializeShadowRoot();
     const themeRefreshEl = shadowRoot.querySelector('#theme-refresh');
     if (!themeRefreshEl) {

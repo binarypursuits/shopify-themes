@@ -1,4 +1,4 @@
-export interface ShopifyTheme {
+interface ShopifyTheme {
   id: number;
   name: string;
   created_at: string;

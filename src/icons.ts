@@ -1,3 +1,4 @@
+/* eslint-disable @stylistic/max-len */
 
 export function svg(markup: string): SVGSVGElement {
   const tpl = document.createElement('template');

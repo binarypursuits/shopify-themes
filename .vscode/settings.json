@@ -1,4 +1,5 @@
 {
+  "editor.rulers": [100],
   "editor.codeActionsOnSave": {
     "source.fixAll.eslint": "explicit",
     "source.fixAll.stylelint": "explicit"
@@ -16,5 +17,19 @@
   "eslint.workingDirectories": [{ "mode": "auto" }],
 
   "stylelint.validate": ["css"],
-  "css.validate": false
+  "css.validate": false,
+  "files.exclude": {
+    ".github": true,
+    ".gitignore": true,
+    ".release-please-manifest.json": true,
+    "build.mjs": true,
+    "dist": true,
+    "eslint.config.mjs": true,
+    "package-lock.json": true,
+    "postcss.config.mjs": true,
+    "node_modules": true,
+    "release-please-config.json": true,
+    "stylelint.config.mjs": true,
+    "tsconfig.json": true,
+    }
 }
