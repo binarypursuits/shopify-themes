@@ -152,9 +152,16 @@ function renderEmptyContainer(storeHandles: string[], session: SessionState, mat
     alertEl.dataset.title = 'The extension needs access to Shopify admin.';
     alertEl.dataset.closable = 'true';
     alertEl.dataset.message = 'Your browser hasn\'t allowed this extension to read '
-      + 'admin.shopify.com, so it can\'t list your themes. '
-      + '<button type="button" class="grant-access" data-action="grant-host-permission">'
-      + 'Allow access</button>';
+      + 'admin.shopify.com, so it can\'t list your themes.';
+
+    const grantButton = document.createElement('button');
+    grantButton.type = 'button';
+    grantButton.slot = 'action';
+    grantButton.className = 'grant-access';
+    grantButton.dataset.action = 'grant-host-permission';
+    grantButton.textContent = 'Allow access';
+    alertEl.append(grantButton);
+
     renderAlert(alertEl);
     emptyEl.hidden = true;
 
@@ -164,12 +171,25 @@ function renderEmptyContainer(storeHandles: string[], session: SessionState, mat
   // Covers both NOT_SIGNED_IN and NOT_SIGNED_IN_OR_ENDPOINT_GONE from the background worker.
   if (session.active_store &&
     !session.loading && session.error_message.startsWith('NOT_SIGNED_IN')) {
-    const message = `Please <a href="https://${session.active_store}.myshopify.com/admin" target="_blank" class="login-link">login</a> into Shopify and retry.`;
     const alertEl = document.createElement('alert-message');
     alertEl.dataset.type = 'warning';
     alertEl.dataset.title = 'There is no active session for your Shopify store.';
     alertEl.dataset.closable = 'true';
-    alertEl.dataset.message = message;
+    // The handle is named in the message so switching between two signed-out stores replaces the
+    // alert (and its link) instead of keeping the first store's (see isSameAlert).
+    alertEl.dataset.message = `Log in to the Shopify admin for ${session.active_store}, then `
+      + 'press refresh.';
+
+    // Encoded and set as a property, so a stored handle can't change the link's host or markup
+    const loginLink = document.createElement('a');
+    loginLink.slot = 'action';
+    loginLink.className = 'login-link';
+    loginLink.href = `https://${encodeURIComponent(session.active_store)}.myshopify.com/admin`;
+    loginLink.target = '_blank';
+    loginLink.rel = 'noopener noreferrer';
+    loginLink.textContent = 'Log in';
+    alertEl.append(loginLink);
+
     renderAlert(alertEl);
     emptyEl.hidden = true;
 
@@ -177,8 +197,7 @@ function renderEmptyContainer(storeHandles: string[], session: SessionState, mat
   }
 
   // Any other failure: the store handle was rejected, the background worker didn't answer, or
-  // something unexpected. Messages here are fixed text, never the raw error: alert-message
-  // renders its message as HTML.
+  // something unexpected. Messages here are fixed, user-facing text rather than the raw error code.
   if (session.active_store && !session.loading && session.error_message) {
     const alertEl = document.createElement('alert-message');
     alertEl.dataset.type = 'error';

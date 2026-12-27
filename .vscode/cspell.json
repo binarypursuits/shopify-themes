@@ -32,6 +32,8 @@
     "bücher",
     "extensionless",
     "previewable",
-    "störe"
+    "störe",
+    "noopener",
+    "noreferrer"
   ]
 }

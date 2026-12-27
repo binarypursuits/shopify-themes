@@ -83,12 +83,14 @@ class AlertMessage extends HTMLElement {
 
     titleEl.textContent = this.dataset.title;
 
-    const messageEl = shadowRoot.querySelector('.message');
+    const messageEl = shadowRoot.querySelector('.message-text');
     if (!messageEl) {
       return;
     }
 
-    messageEl.innerHTML = this.dataset.message;
+    // Plain text only: messages can contain store handles and error text. A link or button goes
+    // in as a child element with slot="action" instead of as markup in the message.
+    messageEl.textContent = this.dataset.message;
 
     // render() runs on every attribute change, so cancel the previous countdown before starting a
     // new one. Otherwise each re-render stacks another timer and the earliest one removes the
