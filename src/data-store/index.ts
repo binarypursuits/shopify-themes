@@ -1,15 +1,6 @@
 import { createStore } from './store';
 import * as DOMHelper from '../dom-helper';
-import type { ListPreviewThemesResponse } from '../background';
-import type { ShopifyTheme } from '../renderer/shopify-theme';
 import { normalizeCustomDomain } from './custom-domain';
-
-export interface SettingsState {
-  intro_screen: boolean;
-  theme: 'light' | 'dark';
-  store_handles: string[];
-  domain_mappings: Record<string, string>;
-}
 
 export const settings = createStore<SettingsState>({
   area: 'sync',
@@ -21,20 +12,6 @@ export const settings = createStore<SettingsState>({
     domain_mappings: {}
   },
 });
-
-export interface SessionState {
-  active_store: string;
-  show_store_form: boolean;
-  show_help_page: boolean;
-  loading: boolean;
-  error_message: string;
-  combo_open: boolean;
-  combo_active: number;
-  search: string;
-  current_index: number;
-  per_page: number;
-  themes: ShopifyTheme[];
-}
 
 export const session = createStore<SessionState>({
   area: 'session',
@@ -55,8 +32,16 @@ export const session = createStore<SessionState>({
   },
 });
 
-
+/**
+ * Responsible for emitting the message for the background service to fetch the themes for the
+ * active store.
+ */
 export async function getStoreThemes(store: string) {
+  // No active store (e.g. just cleared): nothing to fetch, and the worker would reject '' anyway.
+  if (!store) {
+    return;
+  }
+
   // Clear the search up front so it's gone while the new store loads, and stays gone if the load
   // fails.
   await session.set({
@@ -106,6 +91,9 @@ export async function getStoreThemes(store: string) {
   });
 }
 
+/**
+ * Update the user's stored Shopify store handles.
+ */
 export async function updateStoreHandles(
   newHandle: string,
   customDomain?: string,
@@ -168,6 +156,9 @@ function describeSaveError(err: unknown): string {
   return 'Something went wrong, please try again in a bit.';
 }
 
+/**
+ * Save a new Shopify store handles.
+ */
 export async function saveStoreHandle(
   newHandle: string, customDomain?: string, oldHandle?: string) {
   let verb;
@@ -214,14 +205,21 @@ export async function showStoreThemes(handle: string) {
   await session.set(changes);
 }
 
+/**
+ * URL of the page in the active tab, or null when there is none the extension can read. Used to
+ * keep the user on the storefront page they are viewing when opening a preview.
+ */
 async function getActiveTabUrl(): Promise<URL | null> {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab.url) {
-    return null; // no grant, or a page extensions can't access
+  const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+  // at() because the query can come back empty (e.g. the popup's window has no focused tab);
+  // url is unset without the activeTab grant or on a page extensions can't access.
+  const url = tabs.at(0)?.url;
+  if (!url) {
+    return null;
   }
 
   try {
-    return new URL(tab.url);
+    return new URL(url);
   } catch {
     return null;
   }
@@ -275,6 +273,10 @@ export async function executePreviewThemeAction(
   }
 }
 
+/**
+ * Apply DOM updates to the <strong-handle-form> element to show and fill out fields to store
+ * selected to edit.
+ */
 export async function editStoreHandle(handle: string) {
   const state = await settings.getAll();
   const form = DOMHelper.getStoreHandleForm();

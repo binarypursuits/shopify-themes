@@ -11,7 +11,7 @@ export default defineConfig([
 
   // Extension source: TypeScript with type-aware linting
   {
-    files: ["src/**/*.ts", "types/**/*.ts"],
+    files: ["src/**/*.ts", "types/**/*.ts", "tests/**/*.ts"],
     extends: [
       js.configs.recommended,
       tseslint.configs.strictTypeChecked,
@@ -58,6 +58,25 @@ export default defineConfig([
       "@typescript-eslint/restrict-template-expressions": [
         "error",
         { allowNumber: true },
+      ],
+    },
+  },
+
+  // Tests run in Node (node:test) against the extension source, typed by tests/tsconfig.json
+  {
+    files: ["tests/**/*.ts"],
+    languageOptions: {
+      globals: globals.node,
+    },
+    rules: {
+      // describe() and it() return promises that the node:test runner awaits itself
+      "@typescript-eslint/no-floating-promises": [
+        "error",
+        {
+          allowForKnownSafeCalls: [
+            { from: "package", name: ["describe", "it", "test"], package: "node:test" },
+          ],
+        },
       ],
     },
   },

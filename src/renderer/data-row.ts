@@ -1,6 +1,5 @@
 import { appendDateTime } from './append-date-time';
 import { appendHighlighted } from './append-highlighted';
-import type { ShopifyTheme } from './shopify-theme';
 
 export function dataRow(
   theme: ShopifyTheme,

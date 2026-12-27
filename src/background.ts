@@ -1,29 +1,10 @@
-import type { ShopifyTheme } from './renderer/shopify-theme';
 import { isValidStoreHandle } from './store-handle';
 import { hasAdminHostPermission, NO_HOST_PERMISSION } from './host-permission';
-
-/** Shape of a theme as returned by Shopify's admin themes.json endpoint (fields we use). */
-interface ShopifyThemeResponse {
-  id: number;
-  name: string;
-  created_at: string;
-  updated_at: string;
-  role: 'main' | 'unpublished';
-}
+import { ensureStorageReady, purgeLegacyStorage } from './data-store/store';
+import { OFFLINE } from './error-codes';
 
 interface ThemesResponse {
   themes: ShopifyThemeResponse[];
-}
-
-export interface ListPreviewThemesMessage {
-  type: 'LIST_PREVIEW_THEMES';
-  handle: string; // the myshopify subdomain
-}
-
-export interface ListPreviewThemesResponse {
-  ok: boolean;
-  error?: string;
-  themes: ShopifyTheme[];
 }
 
 async function listPreviewThemes(rawHandle: string): Promise<ShopifyTheme[]> {
@@ -46,6 +27,11 @@ async function listPreviewThemes(rawHandle: string): Promise<ShopifyTheme[]> {
       headers: { Accept: 'application/json' },
     });
   } catch {
+    // fetch() also rejects with no connection, which must not be reported as signed out
+    if (!navigator.onLine) {
+      throw new Error(OFFLINE);
+    }
+
     throw new Error('NOT_SIGNED_IN'); // redirect to accounts.shopify.com fails CORS
   }
   if (!res.ok || !res.headers.get('content-type')
@@ -73,6 +59,30 @@ function isListPreviewThemesMessage(msg: unknown): msg is ListPreviewThemesMessa
     typeof (msg as Record<string, unknown>).handle === 'string'
   );
 }
+
+/**
+ * Removes storage written by versions <= 0.1.11. The one-time purge in ensureStorageReady() runs
+ * once per device, but another device still on an old version can sync its legacy keys back here
+ * afterwards, where they would sit in storage.sync and count against its small quota. So sync is
+ * swept again each time the browser starts and whenever the extension is installed or updated.
+ */
+async function purgeLegacySyncStorage() {
+  // Runs the one-time full purge first if this device hasn't had it yet
+  await ensureStorageReady();
+  await purgeLegacyStorage(['sync']);
+}
+
+/**
+ * Starts the legacy sync purge from a lifecycle event. Failures are only logged: leftover legacy
+ * keys don't break anything, and the next startup tries again.
+ */
+function onLifecycleEvent() {
+  purgeLegacySyncStorage().catch(console.warn);
+}
+
+// Registered at the top level so Chrome can wake the worker for these events
+chrome.runtime.onStartup.addListener(onLifecycleEvent);
+chrome.runtime.onInstalled.addListener(onLifecycleEvent);
 
 chrome.runtime.onMessage.addListener(
   (

@@ -1,11 +1,14 @@
-import { type SessionState, type SettingsState } from '../data-store';
 import { dataRow } from './data-row';
 import { skeletonRows } from './skeleton-rows';
 import { filteredRows } from './filtered-rows';
 import * as DOMHelper from '../dom-helper';
-import type { ShopifyTheme } from './shopify-theme';
 import { NO_HOST_PERMISSION } from '../host-permission';
+import { OFFLINE } from '../error-codes';
 
+/**
+ * Apply required DOM updates when the theme is toggled between "light" and "dark" modes. All UX/UI
+ * updates cascade of the <body> element's data-theme value.
+ */
 function renderThemeState(theme: 'light' | 'dark', canRefresh: boolean) {
   document.documentElement.dataset.theme = theme;
   const actionsEl = DOMHelper.getExtensionActions();
@@ -15,6 +18,9 @@ function renderThemeState(theme: 'light' | 'dark', canRefresh: boolean) {
 
 }
 
+/**
+ * Update <help-page> attributes based on whether app state has it open.
+ */
 function renderHelpPage(showHelpPage: boolean) {
   const helpPageEl = DOMHelper.getStoreHelpPage();
   const appEl = DOMHelper.getAppContainer();
@@ -76,6 +82,9 @@ function clearStateAlert() {
   stateAlert = null;
 }
 
+/**
+ * Renders the passed in alert in the appropriate context.
+ */
 function renderAlert(alert: HTMLElementTagNameMap['alert-message']) {
   // Clear leftover skeleton/stale rows and the empty-state message so only the alert shows.
   const rowsEl = DOMHelper.getRowsContainer();
@@ -110,7 +119,12 @@ function isSameAlert(current: HTMLElement, next: HTMLElementTagNameMap['alert-me
     && current.dataset.message === next.dataset.message;
 }
 
-function renderEmptyContainer(storeHandles: string[], session: SessionState) {
+/**
+ * Shows the alert or empty-state message that fits the current state: no stores yet, a failed
+ * theme load, or a loaded store with no themes to show. `matchCount` is how many themes pass the
+ * current search.
+ */
+function renderEmptyContainer(storeHandles: string[], session: SessionState, matchCount: number) {
   // Migrate this logic to renderEmptyState method --> start
   // get empty element here and empty contents to remove any stale content from previous renders
   const emptyEl = DOMHelper.getEmptyContainer();
@@ -162,15 +176,72 @@ function renderEmptyContainer(storeHandles: string[], session: SessionState) {
     return;
   }
 
+  // Any other failure: the store handle was rejected, the background worker didn't answer, or
+  // something unexpected. Messages here are fixed text, never the raw error: alert-message
+  // renders its message as HTML.
+  if (session.active_store && !session.loading && session.error_message) {
+    const alertEl = document.createElement('alert-message');
+    alertEl.dataset.type = 'error';
+    alertEl.dataset.closable = 'true';
+    Object.assign(alertEl.dataset, describeLoadError(session.error_message));
+    renderAlert(alertEl);
+    emptyEl.hidden = true;
+
+    return;
+  }
+
   // None of the alert conditions above hold any more (signed in, access granted, a store added,
   // or a load in progress), so take down whichever of those alerts is still showing.
   clearStateAlert();
 
+  // Only once a store's themes have loaded and none are left to show: not while loading (the
+  // skeleton rows show) and not with no store selected.
+  if (!session.active_store || session.loading || matchCount > 0) {
+    emptyEl.hidden = true;
+    return;
+  }
+
+  const search = session.search.trim();
   const strong = document.createElement('strong');
-  strong.textContent = 'No preview themes.';
-  emptyEl.replaceChildren(strong, 'Unable to find unpublished themes.');
+  if (search) {
+    strong.textContent = 'No matches. ';
+    emptyEl.replaceChildren(strong, `No preview themes match "${search}".`);
+  } else {
+    strong.textContent = 'No preview themes. ';
+    emptyEl.replaceChildren(strong, 'This store has no unpublished themes.');
+  }
+
+  emptyEl.hidden = false;
 }
 
+/**
+ * Title and message for a theme load that failed with an error the alerts above don't cover.
+ */
+function describeLoadError(errorMessage: string): { title: string; message: string } {
+  if (errorMessage === OFFLINE) {
+    return {
+      title: 'You appear to be offline.',
+      message: 'Check your internet connection, then press refresh to try again.',
+    };
+  }
+
+  if (errorMessage === 'INVALID_HANDLE') {
+    return {
+      title: 'This store handle isn\'t valid.',
+      message: 'Edit the store and check its handle (the part before .myshopify.com).',
+    };
+  }
+
+  return {
+    title: 'Unable to load preview themes.',
+    message: 'Something went wrong while loading this store\'s themes. Press refresh to try '
+      + 'again.',
+  };
+}
+
+/**
+ * Update <pagination-controls> element attributes to match application state
+ */
 function renderPaginationControls(rowCount: number, currentIndex: number, perPage: number) {
   const pagination = DOMHelper.getPaginationControls();
   pagination.dataset.totalRows = rowCount.toString();
@@ -178,6 +249,9 @@ function renderPaginationControls(rowCount: number, currentIndex: number, perPag
   pagination.dataset.perPage = perPage.toString();
 }
 
+/**
+ * Renders the table rows or skeleton rows based on the application state.
+ */
 function renderTableRows(
   themes: ShopifyTheme[],
   perPage: number,
@@ -218,6 +292,9 @@ function renderSearchInput(searchText: string, count: number) {
   searchEl.removeAttribute('data-disabled');
 }
 
+/**
+ * Primary render entry point which is called on any settings or session state changes.
+ */
 export function render(settingsState: SettingsState, sessionState: SessionState) {
   const canRefresh = !!(sessionState.active_store && !sessionState.loading);
   renderThemeState(settingsState.theme, canRefresh);
@@ -232,7 +309,7 @@ export function render(settingsState: SettingsState, sessionState: SessionState)
   renderStoreSelectInput(sessionState.combo_open, settingsState.store_handles,
     sessionState.active_store);
   renderStoreHandleForm(sessionState.show_store_form);
-  renderEmptyContainer(settingsState.store_handles, sessionState);
+  renderEmptyContainer(settingsState.store_handles, sessionState, filteredThemes.length);
   renderPaginationControls(filteredThemes.length, sessionState.current_index,
     sessionState.per_page);
 
@@ -244,5 +321,7 @@ export function render(settingsState: SettingsState, sessionState: SessionState)
 
   renderTableRows(filteredThemes, sessionState.per_page, sessionState.active_store,
     sessionState.loading, sessionState.search);
-  renderSearchInput(sessionState.search, filteredThemes.length);
+  // Disabled only when the store has no themes at all. Counting the search's matches instead would
+  // disable the field as soon as a search matched nothing, leaving no way to change or clear it.
+  renderSearchInput(sessionState.search, sessionState.themes.length);
 }

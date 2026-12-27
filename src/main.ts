@@ -17,23 +17,20 @@ async function initPopup() {
   }
 
   DS.settings.subscribe((changed) => {
-    console.log('Settings state changed:', changed);
     settingsState = { ...settingsState, ...changed };
     render(settingsState, sessionState);
   });
 
   DS.session.subscribe((changed) => {
-    console.log('Session state changed:', changed);
     sessionState = { ...sessionState, ...changed };
     render(settingsState, sessionState);
   });
 
   if (sessionState.active_store) {
     onActiveStoreChanged(sessionState.active_store);
-  }
-
-  // If the user has only one store, make it active automatically so they see its themes right away.
-  if (settingsState.store_handles.length === 1) {
+  } else if (settingsState.store_handles.length === 1) {
+    // If the user has only one store, make it active automatically so they see its themes right
+    // away. Only when no store is active yet, or the themes would be fetched twice.
     await DS.session.set({ active_store: settingsState.store_handles[0] });
     await DS.getStoreThemes(settingsState.store_handles[0]);
   }
@@ -64,7 +61,7 @@ function onThemeToggleClick(event: GlobalEventHandlersEventMap['theme-toggled'])
  * Event is fired when the user clicks the refresh active store themes button in the
  * extension-actions component.
  */
-function onThemeRefreshClick(_event: GlobalEventHandlersEventMap['theme-refresh']) {
+function onThemeRefreshClick(_event: Event) {
   DS.session.get('active_store').then(DS.getStoreThemes).catch(console.warn);
 }
 
@@ -92,20 +89,31 @@ function onShowStoreThemes(event: GlobalEventHandlersEventMap['show-store-themes
 
 function onSelectOpenState(event: GlobalEventHandlersEventMap['select-open-state']) {
   DS.session
-    .set({ combo_open: event.detail.open })
+    .set({
+      combo_open: event.detail.open
+    })
     .catch(console.warn);
 }
 
 function onSetSearchInput(event: GlobalEventHandlersEventMap['set-search-input']) {
-  const newSearch = event.detail.search;
   DS.session
-    .set({ search: newSearch, current_index: 0 })
+    .set({
+      search: event.detail.search,
+      current_index: 0
+    })
     .catch(console.warn);
 }
 
+/**
+ * Updates session state pagination trigger a render in response to user interaction with the
+ * <pagination-actions> element.
+ */
 function onSetPaginationState(event: GlobalEventHandlersEventMap['set-pagination-state']) {
   DS.session
-    .set({ current_index: event.detail.new_page, per_page: event.detail.per_page })
+    .set({
+      current_index: event.detail.new_page,
+      per_page: event.detail.per_page
+    })
     .catch(console.warn);
 }
 
@@ -113,17 +121,18 @@ function onPreviewThemeAction(event: GlobalEventHandlersEventMap['preview-theme-
   DS.executePreviewThemeAction(
     event.detail.store_handle,
     parseInt(event.detail.preview_theme_id, 10),
-    event.detail.action)
+    event.detail.action
+  )
     .catch(console.warn);
 }
 
-function onHelpPageClose(_event: GlobalEventHandlersEventMap['help-page-close']) {
+function onHelpPageClose(_event: Event) {
   DS.session
     .set({ show_help_page: false })
     .catch(console.warn);
 }
 
-function onHelpPageOpen(_event: GlobalEventHandlersEventMap['help-page-open']) {
+function onHelpPageOpen(_event: Event) {
   DS.session
     .set({ show_help_page: true })
     .catch(console.warn);
@@ -162,12 +171,16 @@ function onGrantHostPermissionClick(event: MouseEvent) {
   requestAdminHostPermission()
     .then(async (granted) => {
       if (granted) {
-        await DS.getStoreThemes(await DS.session.get('active_store'));
+        const activeStore = await DS.session.get('active_store');
+        await DS.getStoreThemes(activeStore);
       }
     })
     .catch(console.warn);
 }
 
+/**
+ * Handles the remove Shopify store handle event emitted by the <store-select-input> element.
+ */
 function onRemoveStoreHandle(event: GlobalEventHandlersEventMap['remove-store-handle']) {
   DS.removeStoreHandle(event.detail.handle)
     .catch(console.warn);
@@ -175,7 +188,7 @@ function onRemoveStoreHandle(event: GlobalEventHandlersEventMap['remove-store-ha
 
 function onDOMContentLoaded() {
   document.addEventListener('theme-toggled', onThemeToggleClick as EventListener);
-  document.addEventListener('theme-refresh', onThemeRefreshClick as EventListener);
+  document.addEventListener('theme-refresh', onThemeRefreshClick);
   document.addEventListener('add-store-handle', onAddStoreHandle as EventListener);
   document.addEventListener('show-store-themes', onShowStoreThemes as EventListener);
   document.addEventListener('edit-store-handle', onEditStoreHandle as EventListener);

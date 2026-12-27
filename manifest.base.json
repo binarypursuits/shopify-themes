@@ -1,10 +1,10 @@
 {
-  "name": "Shopify Themes",
-  "description": "Interface for Shopify developers to have quick access to multiple Shopify store preview theme lists.",
+  "name": "Shopify Preview Themes by Binary Pursuits",
+  "description": "Interface for Shopify users to have quick access to a store's preview themes to view, share or test.",
   "manifest_version": 3,
   "action": {
       "default_popup": "index.html",
-      "default_title": "Open the popup"
+      "default_title": "Open Shopify Preview Themes by Binary Pursuits"
   },
   "icons": {
     "16": "icon16.png",

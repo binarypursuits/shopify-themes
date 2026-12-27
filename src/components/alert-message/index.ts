@@ -17,10 +17,23 @@ class AlertMessage extends HTMLElement {
   private listenersInitialized = false;
   private onCloseClickBound = this.onCloseClick.bind(this);
   private removeBound = this.remove.bind(this);
+  private fadeTimer: ReturnType<typeof setTimeout> | undefined;
 
   public connectedCallback() {
     this.initializeShadowRoot();
     this.render();
+  }
+
+  public disconnectedCallback() {
+    // A closed or replaced alert must not keep a pending timer that would fire against it later.
+    this.clearFadeTimer();
+  }
+
+  private clearFadeTimer() {
+    if (this.fadeTimer !== undefined) {
+      clearTimeout(this.fadeTimer);
+      this.fadeTimer = undefined;
+    }
   }
 
   public attributeChangedCallback(_name: string, oldValue: string, newValue: string) {
@@ -77,9 +90,13 @@ class AlertMessage extends HTMLElement {
 
     messageEl.innerHTML = this.dataset.message;
 
+    // render() runs on every attribute change, so cancel the previous countdown before starting a
+    // new one. Otherwise each re-render stacks another timer and the earliest one removes the
+    // alert before the full fade time has passed since its latest content.
+    this.clearFadeTimer();
     if (this.dataset.fadeTime) {
       const time = parseInt(this.dataset.fadeTime, 10);
-      setTimeout(this.removeBound, time);
+      this.fadeTimer = setTimeout(this.removeBound, time);
     }
   }
 }

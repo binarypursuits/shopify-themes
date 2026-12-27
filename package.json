@@ -11,8 +11,9 @@
     "ios_saf >= 16"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tests",
     "build": "npm run typecheck && node build.mjs",
+    "test": "node --import ./tests/setup.ts --test \"tests/**/*.test.ts\"",
     "dev": "node build.mjs --watch",
     "npm-check": "npm-check -u",
     "lint": "eslint .",
